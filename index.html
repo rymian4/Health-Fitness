@@ -341,6 +341,21 @@ input[type=checkbox]{accent-color:var(--accent)}
 .individual-exercise-editor input,.individual-exercise-editor select{width:100%;min-width:0;font-size:15px}
 .individual-exercise-editor .wide{grid-column:1/-1}
 @media(max-width:600px){.superset-cluster{padding:0 9px 5px}.superset-cluster-heading{margin:0 -9px 3px;padding:10px 9px}.exercise-heading{gap:4px}.exercise-edit-button{padding:6px}.exercise-progress-label{margin-left:0}}
+
+/* Compact add action in each section heading; collapsible superset groups. */
+.workout-group>summary .section-add-icon{order:5;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;min-width:31px;padding:0;margin-left:5px;border:1px solid var(--accent-border);border-radius:8px;background:var(--surface);color:var(--accent-text);font-size:23px;font-weight:500;line-height:1}
+.workout-group>summary .section-add-icon:hover{background:var(--accent-soft)}
+.workout-add-area[hidden]{display:none!important}
+.superset-cluster{margin:12px 0;border:1px solid var(--accent-border);border-radius:11px;overflow:hidden;background:var(--surface)}
+.superset-cluster>summary.superset-cluster-heading{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--accent-soft);color:var(--accent-text)}
+.superset-cluster>summary::-webkit-details-marker{display:none}
+.superset-cluster-heading strong{font-size:14px}
+.superset-cluster-heading span:not(.group-chevron){font-size:11px;color:var(--muted);font-weight:600;margin-left:auto;text-align:right}
+.superset-cluster-heading .group-chevron{display:inline-block;width:8px;height:8px;border-right:2px solid var(--accent-text);border-bottom:2px solid var(--accent-text);transform:rotate(45deg);flex:0 0 auto;margin-left:4px}
+.superset-cluster:not([open]) .group-chevron{transform:rotate(-45deg)}
+.superset-cluster-body{padding:0 12px}
+.workout-group[data-complete=true]>summary,.superset-cluster[data-complete=true]>summary{background:var(--selected-bg)}
+@media(max-width:600px){.section-add-icon{width:30px!important;height:30px!important;min-width:30px!important}.superset-cluster-body{padding:0 9px}.superset-cluster-heading span:not(.group-chevron){font-size:10px}}
 </style></head><body><header><div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b3dbc3">TRAINING & NUTRITION</div><h1>Health & Fitness Hub</h1><p>Plan meals, track workouts, and stay consistent.</p></header><main class="wrap"><section class="panel" id="cloud-panel"><div class="sync-bar"><div class="sync-heading"><span class="sync-dot" aria-hidden="true"></span><div><strong>Cloud sync</strong><p class="muted" id="sync-status">Sign in to link your planner to Firebase.</p></div></div><div class="sync-actions"><button class="primary" id="sign-in">Sign in with Google</button><details id="theme-picker" class="theme-picker"><summary aria-label="Choose color theme">◐ Theme</summary><div class="theme-menu"><h3>Appearance</h3><p>Choose your Health & Fitness Hub color theme.</p><div class="theme-grid">
 <button type="button" class="theme-option" data-theme-choice="slate" onclick="chooseFitnessTheme('slate')"><span class="theme-swatch" style="--swatch:#435469"></span>Slate</button>
 <button type="button" class="theme-option" data-theme-choice="ocean" onclick="chooseFitnessTheme('ocean')"><span class="theme-swatch" style="--swatch:#245c9c"></span>Ocean</button>
@@ -864,6 +879,8 @@ function renderWorkouts(){
  const existingGroups=[...document.querySelectorAll('.workout-group')];
  const closedBlocks=new Set(existingGroups.filter(x=>!x.open).map(x=>x.dataset.block));
  const firstBlockRender=existingGroups.length===0;
+ const previousBlocks=new Map(existingGroups.map(g=>[g.dataset.block,{open:g.open,complete:g.dataset.complete==='true'}]));
+ const previousClusters=new Map([...document.querySelectorAll('.superset-cluster[data-cluster-key]')].map(g=>[g.dataset.clusterKey,{open:g.open,complete:g.dataset.complete==='true'}]));
  ensureWorkoutState();
  document.getElementById('workout-date').value=workoutDate;
  document.getElementById('workout-date-display').textContent=formatWorkoutDate(workoutDate);
@@ -898,7 +915,9 @@ function renderWorkouts(){
  };
  document.getElementById('workout-exercises').innerHTML=WORKOUT_BLOCKS.map(block=>{
   const exs=template.exercises.filter(e=>e.block===block);
-  const isOpen=addingExerciseIn===block||(!closedBlocks.has(block)&&(firstBlockRender?exs.length>0:true));
+  const blockComplete=exs.length>0&&exs.every(e=>Array.from({length:e.sets},(_,i)=>!!log.sets[e.id]?.[i]?.done).every(Boolean));
+  const oldBlock=previousBlocks.get(block);
+  const isOpen=addingExerciseIn===block||(!blockComplete&&(oldBlock?oldBlock.open:exs.length>0))||(blockComplete&&oldBlock?.complete&&oldBlock.open);
   const defaults=WORKOUT_ADD_DEFAULTS[block];
   const clusters=[];
   for(const ex of exs){
@@ -908,8 +927,13 @@ function renderWorkouts(){
    if(label&&previous&&previous.label===label){previous.exercises.push(ex)}
    else clusters.push({label,exercises:[ex]});
   }
-  const clusterHTML=clusters.map(c=>c.label?`<div class="superset-cluster"><div class="superset-cluster-heading"><strong>${esc(c.label)}</strong><span>${c.exercises.length} exercises · rotate sets by round</span></div>${c.exercises.map(renderExercise).join('')}</div>`:c.exercises.map(renderExercise).join('')).join('');
-  return `<details class="workout-group" data-block="${block}" ${isOpen?'open':''}><summary><span>${block}</span><small data-block-progress="${block}"></small><span class="group-chevron" aria-hidden="true"></span></summary><div class="workout-exercise-list">${clusterHTML}</div><div class="workout-add-area no-print"><button type="button" class="workout-add-button" onclick="toggleAddWorkoutExercise('${block}')">${addingExerciseIn===block?'− Cancel adding':'+ Add '+(block==='Lift'?'lifting exercise':block.toLowerCase()+' exercise')}</button><form class="workout-add-form" ${addingExerciseIn===block?'':'hidden'} onsubmit="event.preventDefault();addWorkoutExercise('${block}')"><label class="full">Exercise name<input class="add-exercise-name" type="text" maxlength="120" placeholder="Exercise name" autocomplete="off" required></label><label>Sets<input class="add-exercise-sets" type="number" min="1" max="20" value="${defaults.sets}" required></label><label>Reps / time<input class="add-exercise-reps" type="text" value="${esc(defaults.reps)}" required></label><label>Rest<input class="add-exercise-rest" type="text" value="${esc(defaults.rest)}" required></label><div class="workout-add-form-actions"><button type="button" onclick="toggleAddWorkoutExercise('${block}')">Cancel</button><button class="primary" type="submit">Add exercise</button></div></form></div></details>`;
+  const clusterHTML=clusters.map(c=>{if(!c.label)return c.exercises.map(renderExercise).join('');
+   const key=block+'::'+c.label;
+   const complete=c.exercises.every(e=>Array.from({length:e.sets},(_,i)=>!!log.sets[e.id]?.[i]?.done).every(Boolean));
+   const old=previousClusters.get(key);
+   const open=complete?(old?.complete&&old.open):old?old.open:true;
+   return `<details class="superset-cluster" data-cluster-key="${esc(key)}" data-complete="${complete}" ${open?'open':''}><summary class="superset-cluster-heading"><strong>${esc(c.label)}</strong><span>${complete?'✓ Complete':c.exercises.length+' exercises · rotate sets by round'}</span><span class="group-chevron" aria-hidden="true"></span></summary><div class="superset-cluster-body">${c.exercises.map(renderExercise).join('')}</div></details>`;}).join('');
+  return `<details class="workout-group" data-block="${block}" data-complete="${blockComplete}" ${isOpen?'open':''}><summary><span>${block}</span><small data-block-progress="${block}"></small><span class="group-chevron" aria-hidden="true"></span><button type="button" class="section-add-icon no-print" aria-label="Add ${block} exercise" title="Add exercise to ${block}" onclick="event.preventDefault();event.stopPropagation();toggleAddWorkoutExercise('${block}')">${addingExerciseIn===block?'−':'+'}</button></summary><div class="workout-exercise-list">${clusterHTML}</div><div class="workout-add-area no-print" ${addingExerciseIn===block?'':'hidden'}><form class="workout-add-form" ${addingExerciseIn===block?'':'hidden'} onsubmit="event.preventDefault();addWorkoutExercise('${block}')"><label class="full">Exercise name<input class="add-exercise-name" type="text" maxlength="120" placeholder="Exercise name" autocomplete="off" required></label><label>Sets<input class="add-exercise-sets" type="number" min="1" max="20" value="${defaults.sets}" required></label><label>Reps / time<input class="add-exercise-reps" type="text" value="${esc(defaults.reps)}" required></label><label>Rest<input class="add-exercise-rest" type="text" value="${esc(defaults.rest)}" required></label><div class="workout-add-form-actions"><button type="button" onclick="toggleAddWorkoutExercise('${block}')">Cancel</button><button class="primary" type="submit">Add exercise</button></div></form></div></details>`;
  }).join('');
  document.getElementById('workout-notes').value=log.notes||'';
  renderWorkoutCount();
