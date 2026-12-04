@@ -356,6 +356,21 @@ input[type=checkbox]{accent-color:var(--accent)}
 .superset-cluster-body{padding:0 12px}
 .workout-group[data-complete=true]>summary,.superset-cluster[data-complete=true]>summary{background:var(--selected-bg)}
 @media(max-width:600px){.section-add-icon{width:30px!important;height:30px!important;min-width:30px!important}.superset-cluster-body{padding:0 9px}.superset-cluster-heading span:not(.group-chevron){font-size:10px}}
+
+/* Workout stopwatch / rest timer */
+.workout-timer{margin:12px 0 16px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--subtle-surface)}
+.workout-timer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.workout-timer-title{font-size:13px;font-weight:750;color:var(--accent-text)}
+.workout-timer-modes{display:flex;gap:5px}
+.workout-timer button{min-height:36px}
+.workout-timer-modes button,.workout-timer-presets button{font-size:12px;padding:6px 10px}
+.workout-timer button[aria-pressed="true"]{background:var(--accent);color:white;border-color:var(--accent)}
+.workout-timer-display{font-size:clamp(32px,9vw,46px);font-weight:800;letter-spacing:1px;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 10px;line-height:1.2}
+.workout-timer-display.finished{color:var(--accent-text)}
+.workout-timer-controls,.workout-timer-presets{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.workout-timer-controls button{flex:1;max-width:170px}
+.workout-timer-presets{margin-top:9px}
+.workout-timer-status{text-align:center;font-size:12px;color:var(--muted);margin:7px 0 0}
 </style></head><body><header><div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b3dbc3">TRAINING & NUTRITION</div><h1>Health & Fitness Hub</h1><p>Plan meals, track workouts, and stay consistent.</p></header><main class="wrap"><section class="panel" id="cloud-panel"><div class="sync-bar"><div class="sync-heading"><span class="sync-dot" aria-hidden="true"></span><div><strong>Cloud sync</strong><p class="muted" id="sync-status">Sign in to link your planner to Firebase.</p></div></div><div class="sync-actions"><button class="primary" id="sign-in">Sign in with Google</button><details id="theme-picker" class="theme-picker"><summary aria-label="Choose color theme">◐ Theme</summary><div class="theme-menu"><h3>Appearance</h3><p>Choose your Health & Fitness Hub color theme.</p><div class="theme-grid">
 <button type="button" class="theme-option" data-theme-choice="slate" onclick="chooseFitnessTheme('slate')"><span class="theme-swatch" style="--swatch:#435469"></span>Slate</button>
 <button type="button" class="theme-option" data-theme-choice="ocean" onclick="chooseFitnessTheme('ocean')"><span class="theme-swatch" style="--swatch:#245c9c"></span>Ocean</button>
@@ -373,6 +388,13 @@ input[type=checkbox]{accent-color:var(--accent)}
   <label class="workout-date-picker" for="workout-date"><span id="workout-date-display">Select date</span><span class="date-calendar" aria-hidden="true">&#128197;</span><input id="workout-date" type="date" aria-label="Choose workout date" onchange="selectWorkoutDate(this.value)"></label>
   <button type="button" class="date-step" onclick="shiftWorkoutDate(1)" aria-label="Next day">&#8250;</button>
   <select id="workout-day" hidden aria-label="Starting template day"></select>
+</div>
+<div class="workout-timer no-print" aria-label="Workout stopwatch and rest timer">
+  <div class="workout-timer-head"><span class="workout-timer-title">⏱ Stopwatch / Rest timer</span><div class="workout-timer-modes"><button type="button" id="timer-mode-stopwatch" aria-pressed="true" onclick="setWorkoutTimerMode('stopwatch')">Stopwatch</button><button type="button" id="timer-mode-countdown" aria-pressed="false" onclick="setWorkoutTimerMode('countdown')">Rest timer</button></div></div>
+  <div class="workout-timer-display" id="workout-timer-display" role="timer" aria-live="off">00:00.0</div>
+  <div class="workout-timer-controls"><button type="button" class="primary" id="workout-timer-toggle" onclick="toggleWorkoutTimer()">Start</button><button type="button" onclick="resetWorkoutTimer()">Reset</button></div>
+  <div class="workout-timer-presets" id="workout-timer-presets" hidden><button type="button" onclick="setWorkoutRest(30)">30 sec</button><button type="button" onclick="setWorkoutRest(45)">45 sec</button><button type="button" onclick="setWorkoutRest(60)">60 sec</button><button type="button" onclick="setWorkoutRest(90)">90 sec</button><button type="button" onclick="setWorkoutRest(120)">2 min</button></div>
+  <p class="workout-timer-status" id="workout-timer-status">Ready to time your workout</p>
 </div>
 <div id="workout-status" class="workout-status" role="status" aria-live="polite"></div>
 <div class="workout-primary-actions no-print">
@@ -430,6 +452,42 @@ input[type=checkbox]{accent-color:var(--accent)}
 </section>
 <section id="prep" class="panel tab-panel" hidden><h2>Meal prep checklist</h2><p class="muted">Prep meals for the current plan. Import custom prep tasks alongside your meals and groceries, or edit the steps below.</p><div id="preplist"></div><div class="nutrition-footer no-print"><button type="button" onclick="togglePrepEditor()">Edit prep steps</button><button type="button" onclick="resetPrep()">Uncheck all</button></div><div id="prep-editor" class="nutrition-paste-panel hidden"><label for="prep-editor-text">One step per line</label><textarea id="prep-editor-text" rows="7"></textarea><div class="nutrition-import-actions"><button type="button" class="primary" onclick="savePrepEditor()">Save steps</button><button type="button" onclick="togglePrepEditor(false)">Cancel</button></div><small>Saving new prep steps resets their completion checkmarks, but does not change your meals or groceries.</small></div><div class="reference-section"><h3>Quick lunch portions</h3><div class="cards"><div class="meal"><b>Turkey rice bowl</b><p>6 oz cooked 93% lean turkey + 1 cup cooked rice + 1–2 cups broccoli + sauce.</p><small>~550–650 kcal · 45–50 g protein</small></div><div class="meal"><b>Chicken burrito bowl</b><p>6 oz cooked chicken + ¾ cup rice + ½ cup beans + peppers, salsa, lettuce and avocado.</p><small>~600–700 kcal · 50–60 g protein</small></div><div class="meal"><b>Turkey panini</b><p>2 slices whole-grain bread + 5–6 oz turkey + cheese, spinach, mustard and apple.</p><small>~500–600 kcal · 40–50 g protein</small></div></div></div><p class="notice">Food safety: chill cooked meals promptly, refrigerate for up to 3–4 days, and freeze portions meant for later in the week. Reheat thoroughly.</p></section>
 </div></main><script>
+
+// Session-only stopwatch and countdown timer; uses wall-clock timestamps so it stays accurate when the screen sleeps.
+const workoutTimer={mode:'stopwatch',running:false,elapsed:0,duration:60,endAt:0,startedAt:0,done:false};
+function formatWorkoutTime(ms,decimals){
+ const t=Math.max(0,Math.floor(ms/(decimals?100:1000)));
+ if(decimals){const seconds=Math.floor(t/10);return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+'.'+(t%10)}
+ const seconds=t;return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+}
+function refreshWorkoutTimer(){
+ const t=workoutTimer,now=Date.now();
+ if(t.running&&t.mode==='countdown'&&now>=t.endAt){t.running=false;t.done=true;t.elapsed=0;}
+ const ms=t.mode==='stopwatch'?(t.running?t.elapsed+now-t.startedAt:t.elapsed):(t.running?Math.max(0,t.endAt-now):t.elapsed);
+ const display=document.getElementById('workout-timer-display');if(!display)return;
+ display.textContent=formatWorkoutTime(ms,t.mode==='stopwatch');display.classList.toggle('finished',t.done);
+ document.getElementById('workout-timer-toggle').textContent=t.running?'Pause':(t.done?'Restart':'Start');
+ document.getElementById('workout-timer-status').textContent=t.done?'Rest complete!':t.running?(t.mode==='stopwatch'?'Stopwatch running':'Rest countdown running'):(t.mode==='stopwatch'?'Ready to time your workout':'Choose a rest duration, then start');
+ document.getElementById('workout-timer-presets').hidden=t.mode!=='countdown';
+ for(const mode of ['stopwatch','countdown'])document.getElementById('timer-mode-'+mode).setAttribute('aria-pressed',String(t.mode===mode));
+}
+function setWorkoutTimerMode(mode){
+ if(mode!=='stopwatch'&&mode!=='countdown')return;
+ const t=workoutTimer;t.mode=mode;t.running=false;t.done=false;t.elapsed=mode==='countdown'?t.duration*1000:0;refreshWorkoutTimer();
+}
+function setWorkoutRest(seconds){
+ const t=workoutTimer;t.mode='countdown';t.duration=seconds;t.elapsed=seconds*1000;t.running=false;t.done=false;refreshWorkoutTimer();
+}
+function toggleWorkoutTimer(){
+ const t=workoutTimer,now=Date.now();
+ if(t.running){t.elapsed=t.mode==='stopwatch'?t.elapsed+now-t.startedAt:Math.max(0,t.endAt-now);t.running=false;}
+ else{if(t.done){t.elapsed=t.mode==='countdown'?t.duration*1000:0;t.done=false;}t.running=true;if(t.mode==='stopwatch')t.startedAt=now;else t.endAt=now+t.elapsed;}
+ refreshWorkoutTimer();
+}
+function resetWorkoutTimer(){const t=workoutTimer;t.running=false;t.done=false;t.elapsed=t.mode==='countdown'?t.duration*1000:0;refreshWorkoutTimer();}
+setInterval(refreshWorkoutTimer,100);
+document.addEventListener('visibilitychange',refreshWorkoutTimer);
+
 const FITNESS_THEMES=['slate','ocean','indigo','clay','forest','midnight'];
 const THEME_KEY='fitness-hub-theme-v2';
 function applyFitnessTheme(theme){
@@ -707,12 +765,20 @@ function toggleIndividualExercise(id){editingExerciseId=editingExerciseId===id?n
 function toggleCompletedExercise(id){if(manuallyExpandedExercises.has(id))manuallyExpandedExercises.delete(id);else manuallyExpandedExercises.add(id);renderWorkouts();}
 function updateWorkoutTitle(value){getWorkoutLog().title=value;save();document.getElementById('workout-heading').textContent=value}
 function updateExercise(id,field,value){const log=getWorkoutLog(),ex=log.exercises.find(x=>x.id===id);if(!ex)return;ex[field]=field==='sets'?Math.max(1,Math.min(20,Number(value)||1)):value;save();renderWorkouts()}
-const WORKOUT_BLOCKS=['Cardio','Mobility','Lift','Core','Recovery'];
-const WORKOUT_ADD_DEFAULTS={Cardio:{sets:1,reps:'10 min',rest:'—'},Mobility:{sets:1,reps:'5 min · your usual routine',rest:'—'},Lift:{sets:3,reps:'8–12',rest:'60 sec'},Core:{sets:1,reps:'12',rest:'30 sec'},Recovery:{sets:1,reps:'10 min',rest:'—'}};
+// Warm-up is a display section containing both easy warm-up cardio and mobility.
+// Keep the ChatGPT paste schema unchanged: imported exercises still use Cardio/Mobility.
+const WORKOUT_BLOCKS=['Warmup','Cardio','Lift','Core','Recovery'];
+function workoutSection(ex){
+ if(ex.block==='Warmup'||ex.block==='Mobility')return 'Warmup';
+ if(ex.block==='Cardio'&&/\b(warm[ -]?up|cool[ -]?down prep)\b/i.test(ex.name))return 'Warmup';
+ return WORKOUT_BLOCKS.includes(ex.block)?ex.block:'Lift';
+}
+const WORKOUT_SECTION_LABELS={Warmup:'Warm-up & Mobility',Cardio:'Main Cardio',Lift:'Main Workout',Core:'Core',Recovery:'Recovery'};
+const WORKOUT_ADD_DEFAULTS={Warmup:{sets:1,reps:'5 min · easy warm-up or usual mobility',rest:'—'},Cardio:{sets:1,reps:'10 min',rest:'—'},Mobility:{sets:1,reps:'5 min · your usual routine',rest:'—'},Lift:{sets:3,reps:'8–12',rest:'60 sec'},Core:{sets:1,reps:'12',rest:'30 sec'},Recovery:{sets:1,reps:'10 min',rest:'—'}};
 let addingExerciseIn=null;
 function insertExerciseAtBlockEnd(log,ex,block){
- const index=log.exercises.reduce((last,e,i)=>e.block===block?i+1:last,-1);
- const after=index<0?log.exercises.findIndex(e=>WORKOUT_BLOCKS.indexOf(e.block)>WORKOUT_BLOCKS.indexOf(block)):index;
+ const index=log.exercises.reduce((last,e,i)=>workoutSection(e)===block?i+1:last,-1);
+ const after=index<0?log.exercises.findIndex(e=>WORKOUT_BLOCKS.indexOf(workoutSection(e))>WORKOUT_BLOCKS.indexOf(block)):index;
  log.exercises.splice(after<0?log.exercises.length:after,0,ex);
 }
 function toggleAddWorkoutExercise(block){
@@ -754,7 +820,7 @@ function moveWorkoutExerciseTo(id,target){
    if(index<0)index=items.findIndex(e=>WORKOUT_BLOCKS.indexOf(e.block)>WORKOUT_BLOCKS.indexOf(target.block));
    if(index<0)index=items.length;
  }
- const oldBlock=exercise.block;
+ const oldBlock=workoutSection(exercise);
  exercise.block=target.block;
  items.splice(index,0,exercise);
  if(items.every((item,i)=>item===log.exercises[i])&&oldBlock===target.block)return false;
@@ -765,12 +831,13 @@ function moveExerciseWithKeys(event,id){
  const direction=event.key;if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(direction))return;
  event.preventDefault();event.stopPropagation();
  const log=getWorkoutLog(),ex=log?.exercises.find(e=>e.id===id);if(!ex)return;
- const group=log.exercises.filter(e=>e.block===ex.block),index=group.findIndex(e=>e.id===id);
+ const section=workoutSection(ex);
+ const group=log.exercises.filter(e=>workoutSection(e)===section),index=group.findIndex(e=>e.id===id);
  let target=null;
- if(direction==='ArrowUp'&&index>0)target={block:ex.block,id:group[index-1].id,after:false};
- if(direction==='ArrowDown'&&index<group.length-1)target={block:ex.block,id:group[index+1].id,after:true};
+ if(direction==='ArrowUp'&&index>0)target={block:section,id:group[index-1].id,after:false};
+ if(direction==='ArrowDown'&&index<group.length-1)target={block:section,id:group[index+1].id,after:true};
  const delta=direction==='ArrowLeft'?-1:direction==='ArrowRight'?1:0;
- const blockIndex=WORKOUT_BLOCKS.indexOf(ex.block)+delta;
+ const blockIndex=WORKOUT_BLOCKS.indexOf(section)+delta;
  if(delta&&blockIndex>=0&&blockIndex<WORKOUT_BLOCKS.length)target={block:WORKOUT_BLOCKS[blockIndex]};
  if(target&&moveWorkoutExerciseTo(id,target)){
   document.querySelector('.workout-exercise[data-exercise-id="'+id+'"] .exercise-handle')?.focus();
@@ -845,7 +912,7 @@ function finishExerciseDrag(commit){
 function endExerciseDrag(event){if(activeExerciseDrag&&event.pointerId===activeExerciseDrag.pointerId)finishExerciseDrag(true)}
 function cancelExerciseDrag(event){if(activeExerciseDrag&&event.pointerId===activeExerciseDrag.pointerId)finishExerciseDrag(false)}
 function duplicateWorkout(){const day=document.getElementById('workout-day').value;const template=state.workoutTemplates[day];if(!confirm('Replace the workout for '+workoutDate+' with the '+day+' starting template? Logged sets for this date will be cleared.'))return;const log=getWorkoutLog();log.title=template.title;log.exercises=clone(template.exercises).map(e=>({...e,id:crypto.randomUUID()}));log.sets={};save();renderWorkouts()}
-function downloadWorkoutTemplate(){const sample={date:workoutDate,title:'Upper body strength',exercises:[{block:'Cardio',name:'Bike warm-up',sets:1,reps:'7 min',rest:'—'},{block:'Lift',name:'Incline dumbbell press',sets:3,reps:'8–10',rest:'90 sec'},{block:'Core',name:'Bicycle crunches',sets:3,reps:'20',rest:'45 sec'}]};download('fitness-hub-workout-example.json',JSON.stringify(sample,null,2))}
+function downloadWorkoutTemplate(){const sample={date:workoutDate,title:'Upper body strength',exercises:[{block:'Cardio',name:'Bike warm-up',sets:1,reps:'5 min',rest:'—'},{block:'Lift',name:'Incline dumbbell press',sets:3,reps:'8–10',rest:'90 sec'},{block:'Core',name:'Bicycle crunches',sets:3,reps:'20',rest:'45 sec'}]};download('fitness-hub-workout-example.json',JSON.stringify(sample,null,2))}
 function togglePasteWorkout(force){const panel=document.getElementById('workout-paste-panel');const show=typeof force==='boolean'?force:panel.classList.contains('hidden');panel.classList.toggle('hidden',!show);if(show)document.getElementById('workout-paste-text').focus()}
 function parseWorkoutText(text){let clean=text.trim();const fence=clean.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);if(fence)clean=fence[1];return JSON.parse(clean)}
 function applyImportedWorkout(data){
@@ -869,7 +936,7 @@ function updateWorkoutSet(id,index,field,value){
  renderWorkouts();renderWorkoutHistory();
 }
 function updateWorkoutNotes(value){getWorkoutLog().notes=value;save()}
-function renderWorkoutCount(){const log=getWorkoutLog();let total=0,done=0;const byBlock={};for(const ex of log.exercises){const group=byBlock[ex.block]||(byBlock[ex.block]={done:0,total:0});for(let i=0;i<ex.sets;i++){total++;group.total++;if(log.sets[ex.id]?.[i]?.done){done++;group.done++}}}document.getElementById('workout-count').textContent=`${done} / ${total} sets`;const finished=log.status==='finished';const statusEl=document.getElementById('workout-status');
+function renderWorkoutCount(){const log=getWorkoutLog();let total=0,done=0;const byBlock={};for(const ex of log.exercises){const section=workoutSection(ex);const group=byBlock[section]||(byBlock[section]={done:0,total:0});for(let i=0;i<ex.sets;i++){total++;group.total++;if(log.sets[ex.id]?.[i]?.done){done++;group.done++}}}document.getElementById('workout-count').textContent=`${done} / ${total} sets`;const finished=log.status==='finished';const statusEl=document.getElementById('workout-status');
  statusEl.classList.toggle('is-finished',finished);
  statusEl.innerHTML='<span class="workout-status-dot" aria-hidden="true"></span><span>'+ (finished?'Finished · '+done+' of '+total+' sets checked':done>0?'In progress · '+done+' of '+total+' sets checked':'Planned · ready when you are') +'</span>';
  const finishBtn=document.getElementById('workout-finish-button');finishBtn.textContent=finished?'↶ Reopen workout':'✓ Finish workout';finishBtn.classList.toggle('primary',!finished);finishBtn.classList.toggle('is-reopen',finished);
@@ -910,11 +977,11 @@ function renderWorkouts(){
   const complete=checked===ex.sets;
   const collapsed=complete&&!manuallyExpandedExercises.has(ex.id)&&editingExerciseId!==ex.id;
   const editing=editingExerciseId===ex.id;
-  const editForm=editing?`<div class="individual-exercise-editor no-print"><label class="wide">Exercise name<input value="${esc(ex.name)}" onchange="updateExercise('${ex.id}','name',this.value)"></label><label>Sets<input type="number" min="1" max="20" value="${ex.sets}" onchange="updateExercise('${ex.id}','sets',this.value)"></label><label>Reps / time<input value="${esc(ex.reps)}" onchange="updateExercise('${ex.id}','reps',this.value)"></label><label>Rest<input value="${esc(ex.rest)}" onchange="updateExercise('${ex.id}','rest',this.value)"></label><label>Section<select onchange="updateExercise('${ex.id}','block',this.value)">${WORKOUT_BLOCKS.map(b=>`<option ${b===ex.block?'selected':''}>${b}</option>`).join('')}</select></label><button type="button" class="wide" onclick="toggleIndividualExercise('${ex.id}')">Done editing</button></div>`:'';
+  const editForm=editing?`<div class="individual-exercise-editor no-print"><label class="wide">Exercise name<input value="${esc(ex.name)}" onchange="updateExercise('${ex.id}','name',this.value)"></label><label>Sets<input type="number" min="1" max="20" value="${ex.sets}" onchange="updateExercise('${ex.id}','sets',this.value)"></label><label>Reps / time<input value="${esc(ex.reps)}" onchange="updateExercise('${ex.id}','reps',this.value)"></label><label>Rest<input value="${esc(ex.rest)}" onchange="updateExercise('${ex.id}','rest',this.value)"></label><label>Section<select onchange="updateExercise('${ex.id}','block',this.value)">${WORKOUT_BLOCKS.map(b=>`<option ${b===workoutSection(ex)?'selected':''}>${b}</option>`).join('')}</select></label><button type="button" class="wide" onclick="toggleIndividualExercise('${ex.id}')">Done editing</button></div>`:'';
   return `<article class="workout-exercise ${complete?'exercise-complete':''}" data-exercise-id="${esc(ex.id)}"><div class="exercise-heading"><button type="button" class="exercise-handle no-print" aria-label="Move ${esc(ex.name)}. Drag or use arrow keys." title="Drag to move; arrow keys also work" onpointerdown="beginExerciseDrag(event,'${ex.id}')" onkeydown="moveExerciseWithKeys(event,'${ex.id}')">⠿</button><div class="exercise-title-wrap"><h3 class="exercise-name">${esc(ex.name)}</h3>${complete?'<span class="exercise-complete-label">✓ Complete</span>':''}</div><button type="button" class="exercise-edit-button no-print" onclick="toggleIndividualExercise('${ex.id}')" aria-label="Edit ${esc(ex.name)}">${editing?'Close':'Edit'}</button><button type="button" class="exercise-remove no-print" aria-label="Remove ${esc(ex.name)}" title="Remove exercise" onclick="removeWorkoutExercise('${ex.id}')">×</button></div><div class="exercise-meta"><strong class="exercise-target">${ex.sets} × ${esc(ex.reps)}</strong><span class="exercise-rest">${ex.rest&&ex.rest!=='—'?'Rest: '+esc(ex.rest):'No rest specified'}</span><span class="exercise-progress-label">${checked}/${ex.sets} sets</span></div>${complete?`<button type="button" class="exercise-collapse-toggle no-print" onclick="toggleCompletedExercise('${ex.id}')">${collapsed?'Show completed sets ▾':'Hide completed sets ▴'}</button>`:''}${collapsed?'':`<div class="workout-set-list">${Array.from({length:ex.sets},(_,i)=>{const done=!!log.sets[ex.id]?.[i]?.done;return `<button type="button" class="set-check ${done?'completed':''}" data-set-exercise="${ex.id}" data-set-index="${i}" aria-pressed="${done}" aria-label="${done?'Uncheck':'Complete'} ${esc(ex.name)}, set ${i+1}" onclick="updateWorkoutSet('${ex.id}',${i},'done',this.getAttribute('aria-pressed')!=='true')"><span>Set ${i+1}</span><span class="set-status" aria-hidden="true">${done?'✓':''}</span></button>`}).join('')}</div>`}${editForm}</article>`;
  };
  document.getElementById('workout-exercises').innerHTML=WORKOUT_BLOCKS.map(block=>{
-  const exs=template.exercises.filter(e=>e.block===block);
+  const exs=template.exercises.filter(e=>workoutSection(e)===block);
   const blockComplete=exs.length>0&&exs.every(e=>Array.from({length:e.sets},(_,i)=>!!log.sets[e.id]?.[i]?.done).every(Boolean));
   const oldBlock=previousBlocks.get(block);
   const isOpen=addingExerciseIn===block||(!blockComplete&&(oldBlock?oldBlock.open:exs.length>0))||(blockComplete&&oldBlock?.complete&&oldBlock.open);
@@ -933,13 +1000,13 @@ function renderWorkouts(){
    const old=previousClusters.get(key);
    const open=complete?(old?.complete&&old.open):old?old.open:true;
    return `<details class="superset-cluster" data-cluster-key="${esc(key)}" data-complete="${complete}" ${open?'open':''}><summary class="superset-cluster-heading"><strong>${esc(c.label)}</strong><span>${complete?'✓ Complete':c.exercises.length+' exercises · rotate sets by round'}</span><span class="group-chevron" aria-hidden="true"></span></summary><div class="superset-cluster-body">${c.exercises.map(renderExercise).join('')}</div></details>`;}).join('');
-  return `<details class="workout-group" data-block="${block}" data-complete="${blockComplete}" ${isOpen?'open':''}><summary><span>${block}</span><small data-block-progress="${block}"></small><span class="group-chevron" aria-hidden="true"></span><button type="button" class="section-add-icon no-print" aria-label="Add ${block} exercise" title="Add exercise to ${block}" onclick="event.preventDefault();event.stopPropagation();toggleAddWorkoutExercise('${block}')">${addingExerciseIn===block?'−':'+'}</button></summary><div class="workout-exercise-list">${clusterHTML}</div><div class="workout-add-area no-print" ${addingExerciseIn===block?'':'hidden'}><form class="workout-add-form" ${addingExerciseIn===block?'':'hidden'} onsubmit="event.preventDefault();addWorkoutExercise('${block}')"><label class="full">Exercise name<input class="add-exercise-name" type="text" maxlength="120" placeholder="Exercise name" autocomplete="off" required></label><label>Sets<input class="add-exercise-sets" type="number" min="1" max="20" value="${defaults.sets}" required></label><label>Reps / time<input class="add-exercise-reps" type="text" value="${esc(defaults.reps)}" required></label><label>Rest<input class="add-exercise-rest" type="text" value="${esc(defaults.rest)}" required></label><div class="workout-add-form-actions"><button type="button" onclick="toggleAddWorkoutExercise('${block}')">Cancel</button><button class="primary" type="submit">Add exercise</button></div></form></div></details>`;
+  return `<details class="workout-group" data-block="${block}" data-complete="${blockComplete}" ${isOpen?'open':''}><summary><span>${WORKOUT_SECTION_LABELS[block]||block}</span><small data-block-progress="${block}"></small><span class="group-chevron" aria-hidden="true"></span><button type="button" class="section-add-icon no-print" aria-label="Add exercise to ${WORKOUT_SECTION_LABELS[block]||block}" title="Add exercise to ${WORKOUT_SECTION_LABELS[block]||block}" onclick="event.preventDefault();event.stopPropagation();toggleAddWorkoutExercise('${block}')">${addingExerciseIn===block?'−':'+'}</button></summary><div class="workout-exercise-list">${clusterHTML}</div><div class="workout-add-area no-print" ${addingExerciseIn===block?'':'hidden'}><form class="workout-add-form" ${addingExerciseIn===block?'':'hidden'} onsubmit="event.preventDefault();addWorkoutExercise('${block}')"><label class="full">Exercise name<input class="add-exercise-name" type="text" maxlength="120" placeholder="Exercise name" autocomplete="off" required></label><label>Sets<input class="add-exercise-sets" type="number" min="1" max="20" value="${defaults.sets}" required></label><label>Reps / time<input class="add-exercise-reps" type="text" value="${esc(defaults.reps)}" required></label><label>Rest<input class="add-exercise-rest" type="text" value="${esc(defaults.rest)}" required></label><div class="workout-add-form-actions"><button type="button" onclick="toggleAddWorkoutExercise('${block}')">Cancel</button><button class="primary" type="submit">Add exercise</button></div></form></div></details>`;
  }).join('');
  document.getElementById('workout-notes').value=log.notes||'';
  renderWorkoutCount();
 }
 function renderWorkoutHistory(){ensureWorkoutState();const rows=Object.entries(state.workoutLogs).filter(([date])=>!state.workoutRemovedDates[date]).sort(([a],[b])=>b.localeCompare(a)).slice(0,90);const logged=rows.filter(([date,log])=>log.exercises?.some(ex=>Array.from({length:ex.sets},(_,i)=>!!log.sets?.[ex.id]?.[i]?.done).some(Boolean))).length;document.getElementById('history-count').textContent=`${logged} started · ${rows.length} dates`;document.getElementById('workout-history').innerHTML=rows.length?rows.map(([date,log])=>{const total=(log.exercises||[]).reduce((n,e)=>n+(Number(e.sets)||0),0);const done=(log.exercises||[]).reduce((n,e)=>n+Array.from({length:Number(e.sets)||0},(_,i)=>!!log.sets?.[e.id]?.[i]?.done).filter(Boolean).length,0);const percent=total?Math.round(100*done/total):0;const label=log.status==='finished'?'Finished':done===0?'Planned':percent===100?'All sets checked':'In progress';return `<button class="history-row" onclick="selectWorkoutDate('${date}');showTab('workouts')"><span class="history-main"><strong>${esc(formatWorkoutDate(date))}</strong><small>${esc(log.title||log.day)} · ${done}/${total} sets</small><span class="history-progress"><span style="width:${percent}%"></span></span></span><span class="history-trailing">${label} →</span></button>`}).join(''):'<p class="muted">Your planned and completed workouts will appear here.</p>'}
-function copyWorkoutSummary(){const log=getWorkoutLog();if(!log)return;const lines=[`Workout ${workoutDate} — ${log.title}`,`Status: ${log.status==='finished'?'Finished':'Not yet finished'}`];for(const ex of log.exercises){const completed=Array.from({length:ex.sets},(_,i)=>!!log.sets[ex.id]?.[i]?.done).filter(Boolean).length;lines.push(`${ex.block}: ${ex.name} — ${completed}/${ex.sets} sets completed (target ${ex.reps}, rest ${ex.rest})`)}lines.push('Notes: '+(log.notes||'None'));copy(lines.join('\n'))}
+function copyWorkoutSummary(){const log=getWorkoutLog();if(!log)return;const lines=[`Workout ${workoutDate} — ${log.title}`,`Status: ${log.status==='finished'?'Finished':'Not yet finished'}`];for(const ex of log.exercises){const completed=Array.from({length:ex.sets},(_,i)=>!!log.sets[ex.id]?.[i]?.done).filter(Boolean).length;lines.push(`${WORKOUT_SECTION_LABELS[workoutSection(ex)]||workoutSection(ex)}: ${ex.name} — ${completed}/${ex.sets} sets completed (target ${ex.reps}, rest ${ex.rest})`)}lines.push('Notes: '+(log.notes||'None'));copy(lines.join('\n'))}
 ensureWorkoutState();
 window.getLocalPlanner=()=>clone(state);window.applyCloudPlanner=remote=>{state=clone(remote);ensureWorkoutState();if(FITNESS_THEMES.includes(state.preferences?.theme))applyFitnessTheme(state.preferences.theme);localStorage.setItem(KEY,JSON.stringify(state));window.renderPlanner()};window.renderPlanner=()=>{renderMenu();renderGroceries();renderPrep();renderWorkouts();renderWorkoutHistory()};renderPlanner();let initialHubTab='workouts';try{initialHubTab=sessionStorage.getItem('meal-planner-tab')||'workouts'}catch(e){}showTab(initialHubTab);
 </script><script type="module">
