@@ -357,6 +357,16 @@ input[type=checkbox]{accent-color:var(--accent)}
 .workout-group[data-complete=true]>summary,.superset-cluster[data-complete=true]>summary{background:var(--selected-bg)}
 @media(max-width:600px){.section-add-icon{width:30px!important;height:30px!important;min-width:30px!important}.superset-cluster-body{padding:0 9px}.superset-cluster-heading span:not(.group-chevron){font-size:10px}}
 
+
+/* Keep the optional timer out of the way until explicitly opened. */
+.workout-timer-compact{margin:5px 0 9px;padding:0 9px;border-radius:9px;background:transparent}
+.workout-timer-summary{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:28px;font-size:12px;font-weight:600;color:var(--muted);list-style:revert}
+.workout-timer-summary::marker{font-size:10px}
+.workout-timer-hint{font-size:10px;font-weight:400;opacity:.7}
+.workout-timer-compact:not([open]){border-color:transparent}
+.workout-timer-compact[open]{padding:8px 10px 12px;background:var(--subtle-surface);border-color:var(--border)}
+.workout-timer-compact[open] .workout-timer-summary{margin-bottom:10px}
+
 /* Workout stopwatch / rest timer */
 .workout-timer{margin:12px 0 16px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--subtle-surface)}
 .workout-timer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -389,13 +399,14 @@ input[type=checkbox]{accent-color:var(--accent)}
   <button type="button" class="date-step" onclick="shiftWorkoutDate(1)" aria-label="Next day">&#8250;</button>
   <select id="workout-day" hidden aria-label="Starting template day"></select>
 </div>
-<div class="workout-timer no-print" aria-label="Workout stopwatch and rest timer">
+<details class="workout-timer workout-timer-compact no-print" aria-label="Optional workout stopwatch and rest timer">
+  <summary class="workout-timer-summary">⏱ Timer <span class="workout-timer-hint">optional</span></summary>
   <div class="workout-timer-head"><span class="workout-timer-title">⏱ Stopwatch / Rest timer</span><div class="workout-timer-modes"><button type="button" id="timer-mode-stopwatch" aria-pressed="true" onclick="setWorkoutTimerMode('stopwatch')">Stopwatch</button><button type="button" id="timer-mode-countdown" aria-pressed="false" onclick="setWorkoutTimerMode('countdown')">Rest timer</button></div></div>
   <div class="workout-timer-display" id="workout-timer-display" role="timer" aria-live="off">00:00.0</div>
   <div class="workout-timer-controls"><button type="button" class="primary" id="workout-timer-toggle" onclick="toggleWorkoutTimer()">Start</button><button type="button" onclick="resetWorkoutTimer()">Reset</button></div>
   <div class="workout-timer-presets" id="workout-timer-presets" hidden><button type="button" onclick="setWorkoutRest(30)">30 sec</button><button type="button" onclick="setWorkoutRest(45)">45 sec</button><button type="button" onclick="setWorkoutRest(60)">60 sec</button><button type="button" onclick="setWorkoutRest(90)">90 sec</button><button type="button" onclick="setWorkoutRest(120)">2 min</button></div>
   <p class="workout-timer-status" id="workout-timer-status">Ready to time your workout</p>
-</div>
+</details>
 <div id="workout-status" class="workout-status" role="status" aria-live="polite"></div>
 <div class="workout-primary-actions no-print">
   <button class="primary" type="button" onclick="togglePasteWorkout()">Paste workout</button>
