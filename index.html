@@ -273,7 +273,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 .workout-empty h3{font-size:19px;color:var(--ink);margin:0 0 6px}
 .workout-empty p{font-size:13px;color:var(--muted);margin:0 auto 17px;line-height:1.5;max-width:380px}
 .workout-empty button{min-height:45px}
-#workouts.workout-removed .workout-progress-track,#workouts.workout-removed .workout-notes,#workouts.workout-removed .workout-bottom-actions,#workouts.workout-removed #workout-edit-button{display:none!important}
+#workouts.workout-removed .workout-progress-track,#workouts.workout-removed .workout-bottom-actions,#workouts.workout-removed #workout-edit-button{display:none!important}
 @media(max-width:600px){.workout-secondary-actions{display:grid;grid-template-columns:1fr 1fr}.workout-secondary-actions button{padding:9px 7px;white-space:normal}.workout-empty{padding:25px 12px}}
 
 /* Editable nutrition workflow — styled with all six themes */
@@ -529,6 +529,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 </details>
 <div id="workout-template-editor" class="hidden"></div>
 <div id="workout-exercises"></div>
+<div id="day-activity-control" class="workout-notes no-print"><details id="day-activity-options"><summary>Rest day / other activity</summary><div class="row" style="margin:8px 0;gap:8px;align-items:center"><select id="day-activity-choice" aria-label="Day activity" style="flex:1;min-width:130px"><option value="Rest day">Rest day</option><option value="Golf">Golf</option><option value="Snowboarding">Snowboarding</option><option value="Skiing">Skiing</option><option value="Hiking">Hiking</option><option value="Cycling">Cycling</option><option value="Soccer">Soccer</option><option value="Other activity">Other activity</option></select><button type="button" onclick="recordNonWorkoutDay()">Log day</button></div><small>Use instead of an unstarted gym workout. Your usual dog walks do not need a separate entry.</small><div id="day-activity-clear" hidden style="margin-top:8px"><button type="button" onclick="clearNonWorkoutDay()">Clear day record / allow workout</button></div></details></div>
 <details class="workout-notes" id="workout-notes-panel"><summary id="workout-notes-label">Session notes</summary><textarea id="workout-notes" aria-label="Session notes" placeholder="Energy, cardio, progress, adjustments..." oninput="updateWorkoutNotes(this.value)"></textarea></details>
 <div class="workout-bottom-actions no-print">
   <div class="workout-finish-area">
@@ -911,7 +912,24 @@ function getWorkoutLog(){
  return log;
 }
 function workoutPlan(){return getWorkoutLog()}
-function selectWorkoutDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return;closeSetLog();workoutDate=value;editingWorkout=false;editingExerciseId=null;showEmptyWorkoutSections=false;addingExerciseIn=null;workoutLogReview=false;document.getElementById('workout-notes-panel').open=false;renderWorkouts()}
+function isNonWorkoutDay(log){return !!log&&['rest','activity'].includes(log.dayType)&&Array.isArray(log.exercises)&&log.exercises.length===0}
+function recordNonWorkoutDay(){
+ ensureWorkoutState();const old=getWorkoutLog();const choice=document.getElementById('day-activity-choice').value;
+ if(!['Rest day','Golf','Snowboarding','Skiing','Hiking','Cycling','Soccer','Other activity'].includes(choice))return;
+ if(old&&!isNonWorkoutDay(old)){
+  if(old.status==='finished'||old.finishedAt||Object.values(old.sets||{}).some(v=>v&&Object.keys(v).length)){alert('This workout already has logged performance or is finished. Keep it and use session notes to record any additional activity.');return}
+  if(!confirm('Replace the unstarted workout with '+choice+'? Existing session notes will be kept.'))return;
+ }
+ const rest=choice==='Rest day';
+ state.workoutLogs[workoutDate]={day:dayForDate(workoutDate),title:rest?'Rest day':'Activity: '+choice,dayType:rest?'rest':'activity',activity:choice,exercises:[],sets:{},notes:old?.notes||'',status:'finished',finishedAt:old&&isNonWorkoutDay(old)?old.finishedAt||new Date().toISOString():new Date().toISOString(),importSource:'manual-day'};
+ delete state.workoutRemovedDates[workoutDate];
+ save();editingWorkout=false;addingExerciseIn=null;renderWorkouts();renderWorkoutHistory();document.getElementById('workout-notes-panel').open=true;document.getElementById('day-activity-options').open=false;
+}
+function clearNonWorkoutDay(){
+ const log=getWorkoutLog();if(!isNonWorkoutDay(log)||!confirm('Clear this rest/activity record and its notes, and allow workout imports again?'))return;
+ delete state.workoutLogs[workoutDate];delete state.workoutRemovedDates[workoutDate];save();renderWorkouts();renderWorkoutHistory();
+}
+function selectWorkoutDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return;closeSetLog();workoutDate=value;editingWorkout=false;editingExerciseId=null;showEmptyWorkoutSections=false;addingExerciseIn=null;workoutLogReview=false;document.getElementById('workout-notes-panel').open=false;document.getElementById('day-activity-options').open=false;renderWorkouts()}
 function formatWorkoutDate(value){const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(d)}
 function shiftWorkoutDate(days){const d=new Date(workoutDate+'T12:00:00');d.setDate(d.getDate()+days);selectWorkoutDate([d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'))}
 function selectWorkoutDay(day){if(!workoutDays.includes(day))return;const log=getWorkoutLog();log.day=day;save();renderWorkouts()}
@@ -1276,17 +1294,17 @@ function renderWorkouts(){
  document.getElementById('workout-date').value=workoutDate;
  document.getElementById('workout-date-display').textContent=formatWorkoutDate(workoutDate);document.getElementById('workout-today').hidden=workoutDate===localDate();
  const log=getWorkoutLog(),template=log;
- const section=document.getElementById('workouts');section.classList.toggle('workout-removed',!log);const emptyToggle=document.getElementById('workout-empty-sections-toggle');emptyToggle.textContent=showEmptyWorkoutSections?'Hide empty sections':'Show empty sections';emptyToggle.setAttribute('aria-pressed',String(showEmptyWorkoutSections));
- if(!log){
+ const dayRecord=isNonWorkoutDay(log);const section=document.getElementById('workouts');section.classList.toggle('workout-removed',!log||dayRecord);document.getElementById('day-activity-clear').hidden=!dayRecord;const notesField=document.getElementById('workout-notes');notesField.disabled=!log;notesField.placeholder=dayRecord?'Activity duration, intensity, recovery, soreness...':log?'Energy, cardio, progress, adjustments...':'Log a rest day or other activity to add notes.';if(dayRecord)document.getElementById('day-activity-choice').value=log.activity||'Rest day';const emptyToggle=document.getElementById('workout-empty-sections-toggle');emptyToggle.textContent=showEmptyWorkoutSections?'Hide empty sections':'Show empty sections';emptyToggle.setAttribute('aria-pressed',String(showEmptyWorkoutSections));
+ if(!log||dayRecord){
   editingWorkout=false;editingExerciseId=null;
-  document.getElementById('workout-heading').textContent='No workout yet';
+  document.getElementById('workout-heading').textContent=dayRecord?log.title:'No workout yet';
   document.getElementById('workout-count').textContent='';
   document.getElementById('workout-status').innerHTML='<span class="workout-status-dot" aria-hidden="true"></span><span>This date has no workout</span>';
   document.getElementById('workout-status').classList.remove('is-finished');
   document.getElementById('workout-template-editor').classList.add('hidden');
   document.getElementById('workout-template-editor').innerHTML='';
-  document.getElementById('workout-exercises').innerHTML='<div class="workout-empty" role="status"><p>No workout has been imported for this date.</p>'+(state.workoutRemovedDates[workoutDate]?'<button type="button" onclick="allowWorkoutAutoImport()">Allow automatic import</button>':'')+'</div>';
-  document.getElementById('workout-notes').value='';renderWorkoutLogStatus(null);
+  document.getElementById('workout-exercises').innerHTML=dayRecord?'<div class="workout-empty" role="status"><p>Day logged. Automatic workout imports will preserve this record. Add optional session notes below.</p></div>':'<div class="workout-empty" role="status"><p>No workout has been imported for this date.</p>'+(state.workoutRemovedDates[workoutDate]?'<button type="button" onclick="allowWorkoutAutoImport()">Allow automatic import</button>':'')+'</div>';
+  notesField.value=log?.notes||'';document.getElementById('workout-notes-label').textContent=log?.notes?.trim()?'Session notes •':'Session notes';renderWorkoutLogStatus(null);
   document.getElementById('workout-progress-fill').style.width='0%';
   document.querySelector('.workout-progress-track').setAttribute('aria-valuenow','0');return;
  }
@@ -1332,7 +1350,7 @@ function renderWorkouts(){
  document.getElementById('workout-notes').value=log.notes||'';document.getElementById('workout-notes-label').textContent=log.notes?.trim()?'Session notes •':'Session notes';
  renderWorkoutCount();renderWorkoutLogStatus(log);
 }
-function renderWorkoutHistory(){ensureWorkoutState();const rows=Object.entries(state.workoutLogs).filter(([date,log])=>!state.workoutRemovedDates[date]&&!isUntouchedTemplate(log,date)&&Array.isArray(log?.exercises)).sort(([a],[b])=>b.localeCompare(a)).slice(0,90);const logged=rows.filter(([date,log])=>log.exercises?.some(ex=>Array.from({length:ex.sets},(_,i)=>!!log.sets?.[ex.id]?.[i]?.done).some(Boolean))).length;document.getElementById('history-count').textContent=`${logged} started · ${rows.length} dates`;document.getElementById('workout-history').innerHTML=rows.length?rows.map(([date,log])=>{const total=(log.exercises||[]).reduce((n,e)=>n+(Number(e.sets)||0),0);const done=(log.exercises||[]).reduce((n,e)=>n+Array.from({length:Number(e.sets)||0},(_,i)=>!!log.sets?.[e.id]?.[i]?.done).filter(Boolean).length,0);const percent=total?Math.round(100*done/total):0;const label=log.status==='finished'?'Finished':done===0?'Planned':percent===100?'All sets checked':'In progress';return `<button class="history-row" onclick="selectWorkoutDate('${date}');showTab('workouts')"><span class="history-main"><strong>${esc(formatWorkoutDate(date))}</strong><small>${esc(log.title||log.day)} · ${done}/${total} sets</small><span class="history-progress"><span style="width:${percent}%"></span></span></span><span class="history-trailing">${label} →</span></button>`}).join(''):'<p class="muted">Your planned and completed workouts will appear here.</p>'}
+function renderWorkoutHistory(){ensureWorkoutState();const rows=Object.entries(state.workoutLogs).filter(([date,log])=>!state.workoutRemovedDates[date]&&!isUntouchedTemplate(log,date)&&Array.isArray(log?.exercises)).sort(([a],[b])=>b.localeCompare(a)).slice(0,90);const logged=rows.filter(([date,log])=>log.exercises?.some(ex=>Array.from({length:ex.sets},(_,i)=>!!log.sets?.[ex.id]?.[i]?.done).some(Boolean))).length;document.getElementById('history-count').textContent=`${logged} workouts started · ${rows.filter(([,log])=>isNonWorkoutDay(log)).length} rest/activity · ${rows.length} dates`;document.getElementById('workout-history').innerHTML=rows.length?rows.map(([date,log])=>{const total=(log.exercises||[]).reduce((n,e)=>n+(Number(e.sets)||0),0);const done=(log.exercises||[]).reduce((n,e)=>n+Array.from({length:Number(e.sets)||0},(_,i)=>!!log.sets?.[e.id]?.[i]?.done).filter(Boolean).length,0);const percent=total?Math.round(100*done/total):0;const dayRecord=isNonWorkoutDay(log);const label=dayRecord?(log.dayType==='rest'?'Rest':'Activity'):log.status==='finished'?'Finished':done===0?'Planned':percent===100?'All sets checked':'In progress';return `<button class="history-row" onclick="selectWorkoutDate('${date}');showTab('workouts')"><span class="history-main"><strong>${esc(formatWorkoutDate(date))}</strong><small>${esc(log.title||log.day)}${dayRecord?"":" · "+done+"/"+total+" sets"}</small>${dayRecord?"":`<span class="history-progress"><span style="width:${percent}%"></span></span>`}</span><span class="history-trailing">${label} →</span></button>`}).join(''):'<p class="muted">Your planned and completed workouts will appear here.</p>'}
 function copyWorkoutSummary(){
  const log=getWorkoutLog();if(!log)return;
  const lines=[`Workout ${workoutDate} — ${log.title}`,`Status: ${log.status==='finished'?'Finished':'Not yet finished'}`];
