@@ -964,7 +964,7 @@ function workoutSection(ex){
  return WORKOUT_BLOCKS.includes(ex.block)?ex.block:'Lift';
 }
 const WORKOUT_SECTION_LABELS={Warmup:'Warm-up & Mobility',Cardio:'Main Cardio',Lift:'Main Workout',Core:'Core',Recovery:'Recovery'};
-const WORKOUT_ADD_DEFAULTS={Warmup:{sets:1,reps:'5 min · easy warm-up or usual mobility',rest:'—'},Cardio:{sets:1,reps:'10 min',rest:'—'},Mobility:{sets:1,reps:'5 min · your usual routine',rest:'—'},Lift:{sets:3,reps:'8–12',rest:'60 sec'},Core:{sets:1,reps:'12',rest:'30 sec'},Recovery:{sets:1,reps:'10 min',rest:'—'}};
+const WORKOUT_ADD_DEFAULTS={Warmup:{sets:1,reps:'5 min · easy warm-up or usual mobility',rest:'—'},Cardio:{sets:1,reps:'10 min',rest:'—'},Mobility:{sets:1,reps:'5 min · your usual routine',rest:'—'},Lift:{sets:3,reps:'8–12',rest:'60 sec'},Core:{sets:3,reps:'12',rest:'30 sec'},Recovery:{sets:1,reps:'10 min',rest:'—'}};
 let addingExerciseIn=null;
 function insertExerciseAtBlockEnd(log,ex,block){
  const index=log.exercises.reduce((last,e,i)=>workoutSection(e)===block?i+1:last,-1);
@@ -1140,7 +1140,7 @@ function applyImportedWorkout(data){
 function importPastedWorkout(){try{const data=parseWorkoutText(document.getElementById('workout-paste-text').value);if(applyImportedWorkout(data)){document.getElementById('workout-paste-text').value='';togglePasteWorkout(false);alert('Workout imported and saved to your planner.')}}catch(e){alert('Could not import workout: '+e.message)}}
 async function importWorkoutFile(input){const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>100000)throw Error('File is too large');if(applyImportedWorkout(parseWorkoutText(await file.text())))alert('Workout imported and saved.')}catch(e){alert('Could not import workout: '+e.message)}}
 
-function isLoadTrackable(ex){return workoutSection(ex)==='Lift'||workoutSection(ex)==='Core'}
+function isLoadTrackable(ex){return workoutSection(ex)==='Lift'}
 let workoutLogReview=false;
 let setLogContext=null;
 function toggleWorkoutLogReview(){workoutLogReview=!workoutLogReview;renderWorkouts()}
