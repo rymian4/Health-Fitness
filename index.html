@@ -382,33 +382,31 @@ input[type=checkbox]{accent-color:var(--accent)}
 .workout-timer-presets{margin-top:9px}
 .workout-timer-status{text-align:center;font-size:12px;color:var(--muted);margin:7px 0 0}
 
-/* Fitness Hub v2.1 — actual set performance logging */
-.workout-log-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;margin:12px 0;background:var(--subtle-surface);border:1px solid var(--border);border-radius:12px}
-.workout-log-toolbar strong{display:block;font-size:14px;color:var(--ink)}
-.workout-log-toolbar small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:3px}
-.workout-log-toolbar button{min-height:44px;white-space:nowrap}
-.performance-summary{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.4}
-.performance-summary strong{color:var(--accent-text)}
-.performance-set-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px}
-.performance-set{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);align-items:end!important}
-.performance-set .set-check{min-height:44px;justify-content:center!important;gap:6px!important;align-self:end;flex-direction:row}
-.performance-set .performance-field{font-size:11px;color:var(--muted);font-weight:700;line-height:1.25}
-.performance-set .performance-field input{height:44px!important;font-size:16px!important;background:var(--surface)!important;color:var(--ink)!important;border-color:var(--accent-border)!important;border-radius:8px;min-width:0}
-.performance-set .performance-field input::placeholder{color:var(--muted);opacity:.8}
-.performance-set .performance-field input:focus{outline:2px solid var(--accent);outline-offset:1px}
-.performance-set .set-check.completed{opacity:1!important}
-.performance-set .set-check .set-status{display:inline}
-.performance-set .set-check:not(.completed) .set-status{color:var(--muted);font-size:14px}
-@media(max-width:390px){.performance-set{padding:6px;gap:5px!important}.performance-set .set-check{padding:5px 3px;font-size:12px}.workout-log-toolbar{padding:10px}.workout-log-toolbar button{width:100%}}
-/* Compact per-set performance logging */
-.workout-set-list{display:flex;flex-direction:column;gap:7px}
-.performance-set{display:grid;grid-template-columns:minmax(75px,1fr) 82px 72px;align-items:center;gap:7px;width:100%}
-.performance-set .set-check{width:100%;min-width:0;justify-content:space-between}
-.performance-field{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:10px;color:var(--muted,#777);font-weight:600}
-.performance-field input{box-sizing:border-box;width:100%;min-width:0;height:36px;padding:5px 7px;border-radius:8px;border:1px solid var(--border,#ccc);background:var(--card,#fff);color:var(--text,#222);font-size:15px;font-weight:600;text-align:center}
-.performance-field input:focus{outline:2px solid var(--accent,#4488dd);outline-offset:1px}
-.performance-set .set-check.completed{opacity:.85}
-@media(max-width:390px){.performance-set{grid-template-columns:minmax(70px,1fr) 70px 62px;gap:5px}.performance-field input{padding:4px}}
+/* Fitness Hub v2.2 — compact set logging dialog */
+.performance-set-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.performance-set-list .set-check{flex-direction:column;min-height:56px;gap:3px;justify-content:center}
+.performance-set-list .set-label{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:750}
+.performance-set-list .set-result{font-size:11px;line-height:1.3;font-weight:500;overflow-wrap:anywhere;max-width:100%;color:inherit}
+.performance-set-list .set-status{display:inline!important;font-size:13px;color:inherit}
+#set-log-dialog{width:min(420px,calc(100% - 28px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--border);border-radius:18px;padding:18px;background:var(--surface);color:var(--ink);box-shadow:0 18px 65px #0005;margin:auto}
+#set-log-dialog:not([open]){display:none}
+#set-log-dialog::backdrop{background:rgba(10,18,30,.58)}
+.set-log-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.set-log-head h3{font-size:19px;line-height:1.3;margin:3px 0 0;overflow-wrap:anywhere}
+.set-log-kicker{font-size:12px;font-weight:700;color:var(--accent-text);margin:0}
+.set-log-close{flex-shrink:0;width:42px;height:42px;font-size:22px;line-height:1;padding:0}
+.set-log-target{font-size:13px;color:var(--muted);margin:9px 0 14px}
+.set-log-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.set-log-fields label{font-size:12px;color:var(--muted);font-weight:700;display:flex;flex-direction:column;gap:5px;min-width:0}
+.set-log-fields input{width:100%;min-width:0;min-height:52px;font-size:20px;font-weight:650;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--accent-border);background:var(--page);color:var(--ink)}
+.set-log-fields input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.set-log-note{font-size:12px;color:var(--muted);line-height:1.4;margin:9px 0}
+.set-log-previous{font-size:12px;margin:0 0 10px;width:100%;min-height:40px}
+.set-log-actions{display:grid;gap:8px;margin-top:12px}
+.set-log-actions button{min-height:46px;width:100%}
+.set-log-error{font-size:12px;color:var(--danger);margin:6px 0}
+#set-log-dialog [hidden],#workout-log-toggle[hidden]{display:none!important}
+@media(max-width:390px){.performance-set-list .set-check{padding:6px 3px}.performance-set-list .set-result{font-size:10px}#set-log-dialog{padding:15px}}
 </style></head><body><header><div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b3dbc3">TRAINING & NUTRITION</div><h1>Health & Fitness Hub</h1><p>Plan meals, track workouts, and stay consistent.</p></header><main class="wrap"><section class="panel" id="cloud-panel"><div class="sync-bar"><div class="sync-heading"><span class="sync-dot" aria-hidden="true"></span><div><strong>Cloud sync</strong><p class="muted" id="sync-status">Sign in to link your planner to Firebase.</p></div></div><div class="sync-actions"><button class="primary" id="sign-in">Sign in with Google</button><details id="theme-picker" class="theme-picker"><summary aria-label="Choose color theme">◐ Theme</summary><div class="theme-menu"><h3>Appearance</h3><p>Choose your Health & Fitness Hub color theme.</p><div class="theme-grid">
 <button type="button" class="theme-option" data-theme-choice="slate" onclick="chooseFitnessTheme('slate')"><span class="theme-swatch" style="--swatch:#435469"></span>Slate</button>
 <button type="button" class="theme-option" data-theme-choice="ocean" onclick="chooseFitnessTheme('ocean')"><span class="theme-swatch" style="--swatch:#245c9c"></span>Ocean</button>
@@ -443,11 +441,6 @@ input[type=checkbox]{accent-color:var(--accent)}
 <div id="workout-paste-panel" class="meal hidden"><label for="workout-paste-text">Paste the workout JSON from ChatGPT</label><textarea id="workout-paste-text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"date":"2026-11-16","title":"Upper body","exercises":[...]}'></textarea><div class="row"><button class="primary" type="button" onclick="importPastedWorkout()">Import pasted workout</button><button type="button" onclick="togglePasteWorkout(false)">Cancel</button></div><small>Importing replaces the selected date's workout and completed sets after you confirm.</small></div>
 <div class="workout-progress-track" role="progressbar" aria-label="Workout set completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="workout-progress-fill"></div></div>
 <div id="workout-template-editor" class="hidden"></div>
-<p class="workout-organize-help no-print">Supersets group automatically from names like <strong>Superset A1 / A2</strong> or the optional <strong>superset</strong> JSON field. Use Edit → Superset group (A, B, etc.) to assign or remove a group. Tap <strong>Edit</strong> to change one exercise, <strong>⠿</strong> to reorder, or <strong>×</strong> to remove it. Completed exercises collapse automatically.</p>
-<div class="workout-log-toolbar no-print" id="workout-log-toolbar">
- <div><strong>Actual set logging <small style="display:inline;font-weight:400">v2.1</small></strong><small id="workout-log-status">Enter actual weight and reps in Main Workout and Core. Check off sets when complete. Leave weight blank for unweighted exercises.</small></div>
- <button type="button" id="workout-log-toggle" aria-pressed="false" onclick="toggleWorkoutLogReview()">Show all set logs</button>
-</div>
 <div id="workout-exercises"></div>
 <div class="workout-notes"><label for="workout-notes">Session notes / feedback</label><textarea id="workout-notes" placeholder="Energy, cardio, progress, adjustments..." oninput="updateWorkoutNotes(this.value)"></textarea></div>
 <div class="workout-bottom-actions no-print">
@@ -457,9 +450,24 @@ input[type=checkbox]{accent-color:var(--accent)}
   </div>
   <div class="workout-secondary-actions">
     <button type="button" onclick="copyWorkoutSummary()">Copy summary for ChatGPT</button>
+    <button type="button" id="workout-log-toggle" aria-pressed="false" onclick="toggleWorkoutLogReview()">Review set logs</button>
     
   </div>
 </div>
+<dialog id="set-log-dialog" aria-labelledby="set-log-title" onclose="if(!this.open)setLogContext=null">
+ <form id="set-log-form" onsubmit="event.preventDefault();saveSetLog()">
+  <div class="set-log-head"><div><p id="set-log-kicker" class="set-log-kicker">Set</p><h3 id="set-log-title">Log set</h3></div><button type="button" class="set-log-close" aria-label="Cancel set logging" onclick="closeSetLog()">×</button></div>
+  <p class="set-log-target" id="set-log-target"></p>
+  <button type="button" id="set-log-previous" class="set-log-previous" onclick="copyPreviousSetValues()" hidden>Use previous set</button>
+  <div class="set-log-fields">
+   <label for="set-log-weight">Weight (lb)<input id="set-log-weight" type="number" min="0" max="10000" step="any" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+   <label for="set-log-reps">Actual reps<input id="set-log-reps" type="number" min="0" max="10000" step="1" inputmode="numeric" autocomplete="off" placeholder="—"></label>
+  </div>
+  <p class="set-log-note">Leave weight blank for bodyweight or reps blank for timed sets.</p>
+  <p id="set-log-error" class="set-log-error" role="alert" hidden></p>
+  <div class="set-log-actions"><button type="submit" id="set-log-save" class="primary">Save &amp; complete</button><button type="button" id="set-log-uncheck" onclick="uncheckSetLog()" hidden>Uncheck set</button><button type="button" onclick="closeSetLog()">Cancel</button></div>
+ </form>
+</dialog>
 </section>
 <section id="history" class="panel tab-panel" hidden><div class="row"><h2>Workout history</h2><span class="tag" id="history-count"></span></div><p class="muted">Open a previous date to review or continue logging. Your recent sessions are synced privately.</p><div id="workout-history"></div></section>
 <section id="schedule" class="panel tab-panel" hidden><h2>Daily routine</h2><table><thead><tr><th>When</th><th>What</th><th>Portion guide</th></tr></thead><tbody><tr><td>Before gym</td><td>Prolific-1 + water; banana if hungry</td><td>Start at ½ scoop; assess tolerance before 1 scoop</td></tr><tr><td>After gym</td><td><b>ISO100 shake + Nutricost creatine</b></td><td>1 scoop protein (25 g) + 3–5 g creatine, water/almond milk</td></tr><tr><td>Daily supplement</td><td><b>NAC (N-acetylcysteine)</b></td><td>750 mg · 1 capsule daily, as planned</td></tr><tr><td>9 AM</td><td>Light breakfast</td><td>20–30 g protein; ~250–350 kcal</td></tr><tr><td>12–1 PM</td><td>Meal-prepped lunch</td><td>1½–2 palms protein, 1–2 fists carbs, vegetables</td></tr><tr><td>3 PM</td><td>Afternoon snack</td><td>Protein + fruit or crackers</td></tr><tr><td>6–7 PM</td><td>Dinner with fiancée</td><td>1½–2 palms protein, 1–2 fists carbs, vegetables</td></tr><tr><td>Evening</td><td>Optional dessert</td><td>Enjoy a moderate portion</td></tr></tbody></table><p class="muted">On rest days, skip pre-workout; creatine remains daily. Protein shake can be used whenever convenient to help meet protein needs.</p><div class="reference-section"><h3>Portion guide</h3><div class="grid2"><div class="meal"><b>Protein</b><p>1½–2 palms at lunch and dinner (~5–7 oz cooked meat/fish).</p></div><div class="meal"><b>Carbs</b><p>1–2 fists rice, potatoes, pasta, or grains; more on harder training days.</p></div><div class="meal"><b>Vegetables</b><p>1–2 fists at lunch and dinner.</p></div><div class="meal"><b>Fats</b><p>1–2 thumbs added oils, avocado, nuts or dressings; adjust for fatty proteins.</p></div></div></div></section>
@@ -775,7 +783,7 @@ let workoutDate=localDate(),editingWorkout=false;
 const dayForDate=date=>{const d=new Date(date+'T12:00:00');return workoutDays[(d.getDay()+6)%7]};
 function getWorkoutLog(){ensureWorkoutState();if(state.workoutRemovedDates[workoutDate])return null;if(!state.workoutLogs[workoutDate]){const day=dayForDate(workoutDate);const template=dailyTemplate(day);state.workoutLogs[workoutDate]={day,notes:'',sets:{},title:template.title,exercises:clone(template.exercises)}}const log=state.workoutLogs[workoutDate];if(!Array.isArray(log.exercises)){const t=state.workoutTemplates[log.day]||state.workoutTemplates[dayForDate(workoutDate)];log.title=t.title;log.exercises=clone(t.exercises)}return log}
 function workoutPlan(){return getWorkoutLog()}
-function selectWorkoutDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return;workoutDate=value;editingWorkout=false;addingExerciseIn=null;workoutLogReview=false;renderWorkouts()}
+function selectWorkoutDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return;closeSetLog();workoutDate=value;editingWorkout=false;addingExerciseIn=null;workoutLogReview=false;renderWorkouts()}
 function formatWorkoutDate(value){const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(d)}
 function shiftWorkoutDate(days){const d=new Date(workoutDate+'T12:00:00');d.setDate(d.getDate()+days);selectWorkoutDate([d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'))}
 function selectWorkoutDay(day){if(!workoutDays.includes(day))return;const log=getWorkoutLog();log.day=day;save();renderWorkouts()}
@@ -982,49 +990,81 @@ function applyImportedWorkout(data){
 function importPastedWorkout(){try{const data=parseWorkoutText(document.getElementById('workout-paste-text').value);if(applyImportedWorkout(data)){document.getElementById('workout-paste-text').value='';togglePasteWorkout(false);alert('Workout imported and saved to your planner.')}}catch(e){alert('Could not import workout: '+e.message)}}
 async function importWorkoutFile(input){const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>100000)throw Error('File is too large');if(applyImportedWorkout(parseWorkoutText(await file.text())))alert('Workout imported and saved.')}catch(e){alert('Could not import workout: '+e.message)}}
 
-function updateWorkoutPerformance(id,index,field,value){
- const log=getWorkoutLog();if(!log||!['weight','actualReps'].includes(field))return;
- const ex=log.exercises.find(x=>x.id===id);if(!ex||index<0||index>=ex.sets)return;
- if(!log.sets[id])log.sets[id]=[];
- if(!log.sets[id][index])log.sets[id][index]={done:false};
- const trimmed=String(value).trim();
- if(trimmed===''){delete log.sets[id][index][field];save();renderWorkoutLogStatus(log);updatePerformanceSummary(log,ex);return;}
- const n=Number(trimmed);
- if(!Number.isFinite(n)||n<0||n>10000||(field==='actualReps'&&!Number.isInteger(n)))return;
- log.sets[id][index][field]=n;save();renderWorkoutLogStatus(log);updatePerformanceSummary(log,ex);
-}
 function isLoadTrackable(ex){return workoutSection(ex)==='Lift'||workoutSection(ex)==='Core'}
 let workoutLogReview=false;
-function toggleWorkoutLogReview(){
- workoutLogReview=!workoutLogReview;
- renderWorkouts();
-}
+let setLogContext=null;
+function toggleWorkoutLogReview(){workoutLogReview=!workoutLogReview;renderWorkouts()}
 function hasPerformanceValue(value){return value!==undefined&&value!==null&&value!==''&&Number.isFinite(Number(value));}
-function workoutPerformanceCounts(log,ex){
- const items=Array.from({length:Number(ex.sets)||0},(_,i)=>log.sets?.[ex.id]?.[i]||{});
- return {total:items.length,logged:items.filter(s=>hasPerformanceValue(s.weight)||hasPerformanceValue(s.actualReps)).length,reps:items.filter(s=>hasPerformanceValue(s.actualReps)).length};
-}
 function renderWorkoutLogStatus(log){
- const toolbar=document.getElementById('workout-log-toolbar'),button=document.getElementById('workout-log-toggle'),status=document.getElementById('workout-log-status');
- const tracked=log?.exercises?.filter(isLoadTrackable)||[];
- toolbar.hidden=!tracked.length;
- button.textContent=workoutLogReview?'Return to normal view':'Show all set logs';
+ const button=document.getElementById('workout-log-toggle');
+ button.hidden=!(log?.exercises?.some(isLoadTrackable));
+ button.textContent=workoutLogReview?'Return to normal view':'Review set logs';
  button.setAttribute('aria-pressed',String(workoutLogReview));
- const totals=tracked.reduce((a,ex)=>{const c=workoutPerformanceCounts(log,ex);return {logged:a.logged+c.logged,total:a.total+c.total};},{logged:0,total:0});
- status.textContent=totals.logged+' / '+totals.total+' lifting & core sets have actuals. Enter weight (lb) and reps, then tap the set button to check it off. Leave weight blank for unweighted exercises; timed sets can stay blank.';
-}
-function updatePerformanceSummary(log,ex){
- const el=[...document.querySelectorAll('[data-performance-summary]')].find(e=>e.dataset.performanceSummary===ex.id);
- if(el){const c=workoutPerformanceCounts(log,ex);el.textContent=c.logged+' / '+c.total+' sets with actuals';}
 }
 function renderPerformanceSet(log,ex,i){
  const data=log.sets?.[ex.id]?.[i]||{},done=!!data.done;
  const id=esc(ex.id),name=esc(ex.name);
- return `<div class="performance-set">
-  <button type="button" class="set-check ${done?'completed':''}" aria-pressed="${done}" aria-label="${done?'Uncheck':'Complete'} ${name}, set ${i+1}" onclick="updateWorkoutSet('${id}',${i},'done',this.getAttribute('aria-pressed')!=='true')"><span>Set ${i+1}</span><span class="set-status" aria-hidden="true">${done?'✓':'○'}</span></button>
-  <label class="performance-field">Weight (lb)<input type="number" inputmode="decimal" min="0" max="10000" step="any" placeholder="—" aria-label="${name} set ${i+1} actual weight in pounds" value="${esc(data.weight??'')}" onchange="updateWorkoutPerformance('${id}',${i},'weight',this.value)"></label>
-  <label class="performance-field">Actual reps<input type="number" inputmode="numeric" min="0" max="10000" step="1" placeholder="—" aria-label="${name} set ${i+1} actual reps" value="${esc(data.actualReps??'')}" onchange="updateWorkoutPerformance('${id}',${i},'actualReps',this.value)"></label>
- </div>`;
+ const actual=[hasPerformanceValue(data.weight)?data.weight+' lb':'',hasPerformanceValue(data.actualReps)?data.actualReps+' reps':''].filter(Boolean).join(' × ');
+ return `<button type="button" class="set-check ${done?'completed':''}" data-set-exercise="${id}" data-set-index="${i}" aria-pressed="${done}" aria-label="${done?'Edit':'Log and complete'} ${name}, set ${i+1}" onclick="openSetLog(this.dataset.setExercise,Number(this.dataset.setIndex))"><span class="set-label">Set ${i+1} <span class="set-status" aria-hidden="true">${done?'✓':'○'}</span></span><span class="set-result">${actual?esc(actual):done?'Not logged':'Log set'}</span></button>`;
+}
+function closeSetLog(){
+ const dialog=document.getElementById('set-log-dialog');
+ setLogContext=null;if(dialog.open)dialog.close();
+}
+function getSetLogEntry(){
+ if(!setLogContext||setLogContext.date!==workoutDate)return null;
+ const log=getWorkoutLog(),ex=log?.exercises.find(e=>e.id===setLogContext.id);
+ if(!ex||!isLoadTrackable(ex)||!Number.isInteger(setLogContext.index)||setLogContext.index<0||setLogContext.index>=ex.sets)return null;
+ return {log,ex,index:setLogContext.index};
+}
+function setLogError(message){
+ const el=document.getElementById('set-log-error');el.textContent=message;el.hidden=!message;
+}
+function openSetLog(id,index){
+ const log=getWorkoutLog(),ex=log?.exercises.find(e=>e.id===id);
+ if(!ex||!isLoadTrackable(ex)||!Number.isInteger(index)||index<0||index>=ex.sets)return;
+ const dialog=document.getElementById('set-log-dialog');
+ if(dialog.open)closeSetLog();
+ setLogContext={date:workoutDate,id,index};
+ const data=log.sets?.[id]?.[index]||{},previous=index>0?log.sets?.[id]?.[index-1]:null;
+ document.getElementById('set-log-kicker').textContent='Set '+(index+1)+' of '+ex.sets+(data.done?' · Completed':'');
+ document.getElementById('set-log-title').textContent=ex.name;
+ document.getElementById('set-log-target').textContent='Target: '+ex.reps+(ex.rest&&ex.rest!=='—'?' · Rest: '+ex.rest:'');
+ document.getElementById('set-log-weight').value=hasPerformanceValue(data.weight)?data.weight:'';
+ document.getElementById('set-log-reps').value=hasPerformanceValue(data.actualReps)?data.actualReps:'';
+ document.getElementById('set-log-save').textContent=data.done?'Save changes':'Save & complete';
+ document.getElementById('set-log-uncheck').hidden=!data.done;
+ const prevButton=document.getElementById('set-log-previous');
+ prevButton.hidden=!(previous?.done&&(hasPerformanceValue(previous.weight)||hasPerformanceValue(previous.actualReps)));
+ prevButton.textContent='Use previous set'+(prevButton.hidden?'':' · '+[hasPerformanceValue(previous.weight)?previous.weight+' lb':'',hasPerformanceValue(previous.actualReps)?previous.actualReps+' reps':''].filter(Boolean).join(' × '));
+ setLogError('');dialog.showModal();
+}
+function copyPreviousSetValues(){
+ const entry=getSetLogEntry();if(!entry||entry.index===0)return;
+ const previous=entry.log.sets?.[entry.ex.id]?.[entry.index-1];
+ if(!previous?.done)return;
+ document.getElementById('set-log-weight').value=hasPerformanceValue(previous.weight)?previous.weight:'';
+ document.getElementById('set-log-reps').value=hasPerformanceValue(previous.actualReps)?previous.actualReps:'';
+}
+function saveSetLog(){
+ const entry=getSetLogEntry();if(!entry){closeSetLog();return;}
+ const w=document.getElementById('set-log-weight'),r=document.getElementById('set-log-reps');
+ const weight=String(w.value).trim()===''?null:Number(w.value),reps=String(r.value).trim()===''?null:Number(r.value);
+ if(!w.checkValidity()||!r.checkValidity()||(weight!==null&&(!Number.isFinite(weight)||weight<0||weight>10000))||(reps!==null&&(!Number.isInteger(reps)||reps<0||reps>10000))){setLogError('Enter a valid weight and a whole number of reps.');return;}
+ const {log,ex,index}=entry;
+ if(!log.sets)log.sets={};if(!log.sets[ex.id])log.sets[ex.id]=[];
+ const record=log.sets[ex.id][index]||{},wasDone=!!record.done;
+ if(weight===null)delete record.weight;else record.weight=weight;
+ if(reps===null)delete record.actualReps;else record.actualReps=reps;
+ record.done=true;log.sets[ex.id][index]=record;
+ save();closeSetLog();
+ if(!wasDone&&Array.from({length:ex.sets},(_,i)=>!!log.sets[ex.id]?.[i]?.done).every(Boolean))manuallyExpandedExercises.delete(ex.id);
+ renderWorkouts();renderWorkoutHistory();
+}
+function uncheckSetLog(){
+ const entry=getSetLogEntry();if(!entry){closeSetLog();return;}
+ const {log,ex,index}=entry;const record=log.sets?.[ex.id]?.[index];if(record)record.done=false;
+ save();closeSetLog();renderWorkouts();renderWorkoutHistory();
 }
 function updateWorkoutSet(id,index,field,value){
  const log=getWorkoutLog();if(!log.sets[id])log.sets[id]=[];if(!log.sets[id][index])log.sets[id][index]={done:false};
@@ -1076,10 +1116,10 @@ function renderWorkouts(){
   const complete=checked===ex.sets;
   const trackable=isLoadTrackable(ex);
   const collapsed=complete&&!(workoutLogReview&&trackable)&&!manuallyExpandedExercises.has(ex.id)&&editingExerciseId!==ex.id;
-  const performance=trackable?workoutPerformanceCounts(log,ex):null;
+
   const editing=editingExerciseId===ex.id;
   const editForm=editing?`<div class="individual-exercise-editor no-print"><label class="wide">Exercise name<input value="${esc(ex.name)}" onchange="updateExercise('${ex.id}','name',this.value)"></label><label>Sets<input type="number" min="1" max="20" value="${ex.sets}" onchange="updateExercise('${ex.id}','sets',this.value)"></label><label>Reps / time<input value="${esc(ex.reps)}" onchange="updateExercise('${ex.id}','reps',this.value)"></label><label>Rest<input value="${esc(ex.rest)}" onchange="updateExercise('${ex.id}','rest',this.value)"></label><label class="wide">Superset group (optional)<input placeholder="A, B, C · leave blank for straight sets" value="${esc(ex.superset||workoutSupersetLabel(ex).replace(/^Superset /i,''))}" onchange="updateExercise('${ex.id}','superset',this.value)"></label><label>Section<select onchange="updateExercise('${ex.id}','block',this.value)">${WORKOUT_BLOCKS.map(b=>`<option ${b===workoutSection(ex)?'selected':''}>${b}</option>`).join('')}</select></label><button type="button" class="wide" onclick="toggleIndividualExercise('${ex.id}')">Done editing</button></div>`:'';
-  return `<article class="workout-exercise ${complete?'exercise-complete':''}" data-exercise-id="${esc(ex.id)}"><div class="exercise-heading"><button type="button" class="exercise-handle no-print" aria-label="Move ${esc(ex.name)}. Drag or use arrow keys." title="Drag to move; arrow keys also work" onpointerdown="beginExerciseDrag(event,'${ex.id}')" onkeydown="moveExerciseWithKeys(event,'${ex.id}')">⠿</button><div class="exercise-title-wrap"><h3 class="exercise-name">${esc(ex.name)}</h3>${complete?'<span class="exercise-complete-label">✓ Complete</span>':''}</div><button type="button" class="exercise-edit-button no-print" onclick="toggleIndividualExercise('${ex.id}')" aria-label="Edit ${esc(ex.name)}">${editing?'Close':'Edit'}</button><button type="button" class="exercise-remove no-print" aria-label="Remove ${esc(ex.name)}" title="Remove exercise" onclick="removeWorkoutExercise('${ex.id}')">×</button></div><div class="exercise-meta"><strong class="exercise-target">${ex.sets} × ${esc(ex.reps)}</strong><span class="exercise-rest">${ex.rest&&ex.rest!=='—'?'Rest: '+esc(ex.rest):'No rest specified'}</span><span class="exercise-progress-label">${checked}/${ex.sets} sets</span></div>${trackable?`<p class="performance-summary"><strong>Actual performance</strong> · <span data-performance-summary="${esc(ex.id)}">${performance.logged} / ${performance.total} sets with actuals</span></p>`:''}${complete&&!(workoutLogReview&&trackable)?`<button type="button" class="exercise-collapse-toggle no-print" onclick="toggleCompletedExercise('${ex.id}')">${collapsed?(trackable?'Edit actual weights & reps ▾':'Show completed sets ▾'):'Hide completed sets ▴'}</button>`:''}${collapsed?'':`<div class="workout-set-list ${trackable?'performance-set-list':''}">${Array.from({length:ex.sets},(_,i)=>{if(trackable)return renderPerformanceSet(log,ex,i);const done=!!log.sets[ex.id]?.[i]?.done;return `<button type="button" class="set-check ${done?'completed':''}" data-set-exercise="${esc(ex.id)}" data-set-index="${i}" aria-pressed="${done}" aria-label="${done?'Uncheck':'Complete'} ${esc(ex.name)}, set ${i+1}" onclick="updateWorkoutSet('${ex.id}',${i},'done',this.getAttribute('aria-pressed')!=='true')"><span>Set ${i+1}</span><span class="set-status" aria-hidden="true">${done?'✓':''}</span></button>`;}).join('')}</div>`}${editForm}</article>`;
+  return `<article class="workout-exercise ${complete?'exercise-complete':''}" data-exercise-id="${esc(ex.id)}"><div class="exercise-heading"><button type="button" class="exercise-handle no-print" aria-label="Move ${esc(ex.name)}. Drag or use arrow keys." title="Drag to move; arrow keys also work" onpointerdown="beginExerciseDrag(event,'${ex.id}')" onkeydown="moveExerciseWithKeys(event,'${ex.id}')">⠿</button><div class="exercise-title-wrap"><h3 class="exercise-name">${esc(ex.name)}</h3>${complete?'<span class="exercise-complete-label">✓ Complete</span>':''}</div><button type="button" class="exercise-edit-button no-print" onclick="toggleIndividualExercise('${ex.id}')" aria-label="Edit ${esc(ex.name)}">${editing?'Close':'Edit'}</button><button type="button" class="exercise-remove no-print" aria-label="Remove ${esc(ex.name)}" title="Remove exercise" onclick="removeWorkoutExercise('${ex.id}')">×</button></div><div class="exercise-meta"><strong class="exercise-target">${ex.sets} × ${esc(ex.reps)}</strong><span class="exercise-rest">${ex.rest&&ex.rest!=='—'?'Rest: '+esc(ex.rest):'No rest specified'}</span><span class="exercise-progress-label">${checked}/${ex.sets} sets</span></div>${complete&&!(workoutLogReview&&trackable)?`<button type="button" class="exercise-collapse-toggle no-print" onclick="toggleCompletedExercise('${ex.id}')">${collapsed?(trackable?'Edit actual weights & reps ▾':'Show completed sets ▾'):'Hide completed sets ▴'}</button>`:''}${collapsed?'':`<div class="workout-set-list ${trackable?'performance-set-list':''}">${Array.from({length:ex.sets},(_,i)=>{if(trackable)return renderPerformanceSet(log,ex,i);const done=!!log.sets[ex.id]?.[i]?.done;return `<button type="button" class="set-check ${done?'completed':''}" data-set-exercise="${esc(ex.id)}" data-set-index="${i}" aria-pressed="${done}" aria-label="${done?'Uncheck':'Complete'} ${esc(ex.name)}, set ${i+1}" onclick="updateWorkoutSet('${ex.id}',${i},'done',this.getAttribute('aria-pressed')!=='true')"><span>Set ${i+1}</span><span class="set-status" aria-hidden="true">${done?'✓':''}</span></button>`;}).join('')}</div>`}${editForm}</article>`;
  };
  document.getElementById('workout-exercises').innerHTML=WORKOUT_BLOCKS.map(block=>{
   const exs=template.exercises.filter(e=>workoutSection(e)===block);
