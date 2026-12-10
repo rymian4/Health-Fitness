@@ -482,8 +482,8 @@ input[type=checkbox]{accent-color:var(--accent)}
 #workouts .workout-secondary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #workouts .workout-secondary-actions button{min-height:40px;font-size:12px;margin:0}
 #workouts .workout-timer-compact{margin:4px 0}
-#workouts .workout-more .workout-timer-summary{justify-content:flex-start;min-height:36px}
-#workouts .workout-more .workout-timer-summary::after{content:none}
+#workouts .workout-timer-compact .workout-timer-summary{justify-content:space-between;min-height:40px;font-size:13px;padding:5px 2px}
+#workouts .workout-timer-compact .workout-timer-summary::after{content:'+';font-size:19px}#workouts .workout-timer-compact[open] .workout-timer-summary::after{content:'−'}
 #workouts.workout-removed .workout-more{display:none}
 @media(max-width:600px){
  header{padding:9px 12px}header h1{font-size:21px}
@@ -526,13 +526,6 @@ input[type=checkbox]{accent-color:var(--accent)}
     <button type="button" class="primary workout-finish-button" id="workout-finish-button" onclick="toggleFinishedWorkout()">✓ Finish workout</button>
 
   </div>
-  <details class="workout-more"><summary>More options</summary><div class="workout-secondary-actions">
-    <button type="button" onclick="copyWorkoutSummary()">Copy summary</button>
-    <button type="button" id="workout-log-toggle" aria-pressed="false" onclick="toggleWorkoutLogReview()">Review set logs</button>
-    <button type="button" onclick="toggleWorkoutEdit();document.getElementById('workout-template-editor').scrollIntoView({block:'center',behavior:'smooth'})" id="workout-edit-button">Edit title</button>
-    <button type="button" class="workout-remove-button" onclick="removeWorkoutForDate()">Remove workout</button>
-    
-  </div>
 <details class="workout-timer workout-timer-compact no-print" aria-label="Optional workout stopwatch and rest timer">
   <summary class="workout-timer-summary">⏱ Timer</summary>
   <div class="workout-timer-head"><span class="workout-timer-title">⏱ Stopwatch / Rest timer</span><div class="workout-timer-modes"><button type="button" id="timer-mode-stopwatch" aria-pressed="true" onclick="setWorkoutTimerMode('stopwatch')">Stopwatch</button><button type="button" id="timer-mode-countdown" aria-pressed="false" onclick="setWorkoutTimerMode('countdown')">Rest timer</button></div></div>
@@ -541,6 +534,13 @@ input[type=checkbox]{accent-color:var(--accent)}
   <div class="workout-timer-presets" id="workout-timer-presets" hidden><button type="button" onclick="setWorkoutRest(30)">30 sec</button><button type="button" onclick="setWorkoutRest(45)">45 sec</button><button type="button" onclick="setWorkoutRest(60)">60 sec</button><button type="button" onclick="setWorkoutRest(90)">90 sec</button><button type="button" onclick="setWorkoutRest(120)">2 min</button></div>
   <p class="workout-timer-status" id="workout-timer-status">Ready to time your workout</p>
 </details>
+  <details class="workout-more"><summary>More options</summary><div class="workout-secondary-actions">
+    <button type="button" onclick="copyWorkoutSummary()">Copy summary</button>
+    <button type="button" id="workout-log-toggle" aria-pressed="false" onclick="toggleWorkoutLogReview()">Review set logs</button>
+    <button type="button" onclick="toggleWorkoutEdit();document.getElementById('workout-template-editor').scrollIntoView({block:'center',behavior:'smooth'})" id="workout-edit-button">Edit title</button>
+    <button type="button" class="workout-remove-button" onclick="removeWorkoutForDate()">Remove workout</button>
+    
+  </div>
 </details></div>
 <dialog id="set-log-dialog" aria-labelledby="set-log-title" onclose="if(!this.open)setLogContext=null">
  <form id="set-log-form" onsubmit="event.preventDefault();saveSetLog()">
