@@ -423,7 +423,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 #workouts .workout-empty{margin:10px 0 0;padding:15px 8px;border:0;background:transparent;text-align:left}
 #workouts .workout-empty p{font-size:13px;margin:0;max-width:none}
 #workouts.workout-removed .workout-timer,#workouts.workout-removed .workout-summary-count,#workouts.workout-removed #workout-status{display:none!important}
-#workouts .workout-timer-compact:not([open]){margin:10px 0 0;padding:0;border:0;background:transparent}
+#workouts .workout-timer-compact:not([open]){margin:0 0 4px;padding:0;border:0;background:transparent}
 #workouts .workout-secondary-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #workouts .workout-secondary-actions button{min-height:40px;font-size:12px}
 @media(max-width:600px){
@@ -518,14 +518,6 @@ input[type=checkbox]{accent-color:var(--accent)}
 </div>
 <div id="workout-paste-panel" class="meal hidden"><label for="workout-paste-text">Paste the workout JSON from ChatGPT</label><textarea id="workout-paste-text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"date":"2026-11-16","title":"Upper body","exercises":[...]}'></textarea><div class="row"><button class="primary" type="button" onclick="importPastedWorkout()">Import pasted workout</button><button type="button" onclick="togglePasteWorkout(false)">Cancel</button></div><small>Importing replaces the selected date's workout and completed sets after you confirm.</small></div>
 <div class="workout-progress-track" role="progressbar" aria-label="Workout set completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="workout-progress-fill"></div></div>
-<div id="workout-template-editor" class="hidden"></div>
-<div id="workout-exercises"></div>
-<details class="workout-notes" id="workout-notes-panel"><summary id="workout-notes-label">Session notes</summary><textarea id="workout-notes" aria-label="Session notes" placeholder="Energy, cardio, progress, adjustments..." oninput="updateWorkoutNotes(this.value)"></textarea></details>
-<div class="workout-bottom-actions no-print">
-  <div class="workout-finish-area">
-    <button type="button" class="primary workout-finish-button" id="workout-finish-button" onclick="toggleFinishedWorkout()">✓ Finish workout</button>
-
-  </div>
 <details class="workout-timer workout-timer-compact no-print" aria-label="Optional workout stopwatch and rest timer">
   <summary class="workout-timer-summary">⏱ Timer</summary>
   <div class="workout-timer-head"><span class="workout-timer-title">⏱ Stopwatch / Rest timer</span><div class="workout-timer-modes"><button type="button" id="timer-mode-stopwatch" aria-pressed="true" onclick="setWorkoutTimerMode('stopwatch')">Stopwatch</button><button type="button" id="timer-mode-countdown" aria-pressed="false" onclick="setWorkoutTimerMode('countdown')">Rest timer</button></div></div>
@@ -534,6 +526,14 @@ input[type=checkbox]{accent-color:var(--accent)}
   <div class="workout-timer-presets" id="workout-timer-presets" hidden><button type="button" onclick="setWorkoutRest(30)">30 sec</button><button type="button" onclick="setWorkoutRest(45)">45 sec</button><button type="button" onclick="setWorkoutRest(60)">60 sec</button><button type="button" onclick="setWorkoutRest(90)">90 sec</button><button type="button" onclick="setWorkoutRest(120)">2 min</button></div>
   <p class="workout-timer-status" id="workout-timer-status">Ready to time your workout</p>
 </details>
+<div id="workout-template-editor" class="hidden"></div>
+<div id="workout-exercises"></div>
+<details class="workout-notes" id="workout-notes-panel"><summary id="workout-notes-label">Session notes</summary><textarea id="workout-notes" aria-label="Session notes" placeholder="Energy, cardio, progress, adjustments..." oninput="updateWorkoutNotes(this.value)"></textarea></details>
+<div class="workout-bottom-actions no-print">
+  <div class="workout-finish-area">
+    <button type="button" class="primary workout-finish-button" id="workout-finish-button" onclick="toggleFinishedWorkout()">✓ Finish workout</button>
+
+  </div>
   <details class="workout-more"><summary>More options</summary><div class="workout-secondary-actions">
     <button type="button" onclick="copyWorkoutSummary()">Copy summary</button>
     <button type="button" id="workout-log-toggle" aria-pressed="false" onclick="toggleWorkoutLogReview()">Review set logs</button>
