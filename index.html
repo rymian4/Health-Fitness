@@ -1118,7 +1118,7 @@ function applyImportedWorkout(data){
  const exercises=data.exercises.map((e,i)=>{if(!e||typeof e.name!=='string'||!e.name.trim()||e.name.length>120)throw Error('Invalid exercise name at '+(i+1));const sets=Number(e.sets);if(!Number.isInteger(sets)||sets<1||sets>20)throw Error('Sets must be 1–20 for '+e.name);const setTargets=normalizeSetTargets(e.setTargets,sets);return {id:crypto.randomUUID(),name:e.name.trim(),sets,reps:String(e.reps??'').slice(0,80),rest:String(e.rest??'').slice(0,80),block:allowed.includes(e.block)?e.block:'Lift',superset:typeof e.superset==='string'?e.superset.trim().slice(0,40):'',...(setTargets?{setTargets}:{})}});
  const date=data.date||workoutDate;
  if(!confirm('Import "'+String(data.title||'Workout').slice(0,80)+'" for '+date+'? This replaces that date’s plan and logged sets.'))return false;
- workoutDate=date;ensureWorkoutState();delete state.workoutRemovedDates[date];state.workoutLogs[date]={day:dayForDate(date),title:String(data.title||'Custom workout').slice(0,120),exercises,sets:{},notes:String(data.notes||'').slice(0,2000),importSource:'manual'};save();editingWorkout=false;editingExerciseId=null;managingWorkout=false;addingExerciseIn=null;workoutLogReview=false;showTab('workouts');renderWorkouts();renderWorkoutHistory();return true;
+ workoutDate=date;renderedWorkoutDate=null;ensureWorkoutState();delete state.workoutRemovedDates[date];state.workoutLogs[date]={day:dayForDate(date),title:String(data.title||'Custom workout').slice(0,120),exercises,sets:{},notes:String(data.notes||'').slice(0,2000),importSource:'manual'};save();editingWorkout=false;editingExerciseId=null;managingWorkout=false;addingExerciseIn=null;workoutLogReview=false;showTab('workouts');renderWorkouts();renderWorkoutHistory();return true;
 }
 function importPastedWorkout(){try{const data=parseWorkoutText(document.getElementById('workout-paste-text').value);if(applyImportedWorkout(data)){document.getElementById('workout-paste-text').value='';togglePasteWorkout(false);alert('Workout imported and saved to your planner.')}}catch(e){alert('Could not import workout: '+e.message)}}
 async function importWorkoutFile(input){const file=input.files?.[0];input.value='';if(!file)return;try{if(file.size>100000)throw Error('File is too large');if(applyImportedWorkout(parseWorkoutText(await file.text())))alert('Workout imported and saved.')}catch(e){alert('Could not import workout: '+e.message)}}
@@ -1220,12 +1220,23 @@ function renderWorkoutCount(){const log=getWorkoutLog();let total=0,done=0;const
  const finishBtn=document.getElementById('workout-finish-button');finishBtn.textContent=finished?'↶ Reopen workout':'✓ Finish workout';finishBtn.classList.toggle('primary',!finished);finishBtn.classList.toggle('is-reopen',finished);
 
  const pct=total?Math.round(100*done/total):0;document.getElementById('workout-progress-fill').style.width=pct+'%';document.querySelector('.workout-progress-track').setAttribute('aria-valuenow',String(pct));for(const el of document.querySelectorAll('[data-block-progress]')){const group=byBlock[el.dataset.blockProgress]||{done:0,total:0};el.textContent=`${group.done}/${group.total} sets`}}
+// Preserve disclosure state only while rendering the same workout date.
+let renderedWorkoutDate=null;
+function workoutDisclosureOpen(previous,complete,forceOpen=false){
+ if(forceOpen)return true;
+ if(!previous)return !complete;
+ if(complete)return previous.complete&&previous.open;
+ if(previous.complete)return true;
+ return previous.open;
+}
 function renderWorkouts(){
- const existingGroups=[...document.querySelectorAll('.workout-group')];
- const closedBlocks=new Set(existingGroups.filter(x=>!x.open).map(x=>x.dataset.block));
- const firstBlockRender=existingGroups.length===0;
+ const sameDate=renderedWorkoutDate===workoutDate;
+ const existingGroups=sameDate?[...document.querySelectorAll('.workout-group')]:[];
+ const existingClusters=sameDate?[...document.querySelectorAll('.superset-cluster[data-cluster-key]')]:[];
+ if(!sameDate)manuallyExpandedExercises.clear();
+ renderedWorkoutDate=workoutDate;
  const previousBlocks=new Map(existingGroups.map(g=>[g.dataset.block,{open:g.open,complete:g.dataset.complete==='true'}]));
- const previousClusters=new Map([...document.querySelectorAll('.superset-cluster[data-cluster-key]')].map(g=>[g.dataset.clusterKey,{open:g.open,complete:g.dataset.complete==='true'}]));
+ const previousClusters=new Map(existingClusters.map(g=>[g.dataset.clusterKey,{open:g.open,complete:g.dataset.complete==='true'}]));
  ensureWorkoutState();
  document.getElementById('workout-date').value=workoutDate;
  document.getElementById('workout-date-display').textContent=formatWorkoutDate(workoutDate);document.getElementById('workout-today').hidden=workoutDate===localDate();
@@ -1264,7 +1275,7 @@ function renderWorkouts(){
   const exs=template.exercises.filter(e=>workoutSection(e)===block);if(!exs.length&&!managingWorkout)return '';
   const blockComplete=exs.length>0&&exs.every(e=>Array.from({length:e.sets},(_,i)=>!!log.sets[e.id]?.[i]?.done).every(Boolean));
   const oldBlock=previousBlocks.get(block);
-  const isOpen=managingWorkout||(workoutLogReview&&exs.some(isLoadTrackable))||addingExerciseIn===block||(!blockComplete&&(oldBlock?oldBlock.open:exs.length>0))||(blockComplete&&oldBlock?.complete&&oldBlock.open);
+  const isOpen=workoutDisclosureOpen(oldBlock,blockComplete,managingWorkout||(workoutLogReview&&exs.some(isLoadTrackable))||addingExerciseIn===block);
   const defaults=WORKOUT_ADD_DEFAULTS[block];
   const clusters=[];
   for(const ex of exs){
@@ -1277,7 +1288,7 @@ function renderWorkouts(){
    const key=block+'::'+c.label;
    const complete=c.exercises.every(e=>Array.from({length:e.sets},(_,i)=>!!log.sets[e.id]?.[i]?.done).every(Boolean));
    const old=previousClusters.get(key);
-   const open=managingWorkout||(workoutLogReview&&c.exercises.some(isLoadTrackable))||(complete?(old?.complete&&old.open):old?old.open:true);
+   const open=workoutDisclosureOpen(old,complete,managingWorkout||(workoutLogReview&&c.exercises.some(isLoadTrackable)));
    return `<details class="superset-cluster" data-cluster-key="${esc(key)}" data-complete="${complete}" ${open?'open':''}><summary class="superset-cluster-heading"><strong>${esc(c.label)}</strong><span>${complete?'✓ Complete':c.exercises.length+' exercises · alternate by round'}</span><span class="group-chevron" aria-hidden="true"></span></summary><div class="superset-cluster-body">${c.exercises.map(renderExercise).join('')}</div></details>`;}).join('');
   return `<details class="workout-group" data-block="${block}" data-complete="${blockComplete}" ${isOpen?'open':''}><summary><span>${WORKOUT_SECTION_LABELS[block]||block}</span><small data-block-progress="${block}"></small><span class="group-chevron" aria-hidden="true"></span><button type="button" class="section-add-icon no-print" aria-label="Add exercise to ${WORKOUT_SECTION_LABELS[block]||block}" title="Add exercise to ${WORKOUT_SECTION_LABELS[block]||block}" onclick="event.preventDefault();event.stopPropagation();toggleAddWorkoutExercise('${block}')">${addingExerciseIn===block?'−':'+'}</button></summary><div class="workout-exercise-list">${clusterHTML}</div><div class="workout-add-area no-print" ${addingExerciseIn===block?'':'hidden'}><form class="workout-add-form" ${addingExerciseIn===block?'':'hidden'} onsubmit="event.preventDefault();addWorkoutExercise('${block}')"><label class="full">Exercise name<input class="add-exercise-name" type="text" maxlength="120" placeholder="Exercise name" autocomplete="off" required></label><label>Sets<input class="add-exercise-sets" type="number" min="1" max="20" value="${defaults.sets}" required></label><label>Reps / time<input class="add-exercise-reps" type="text" value="${esc(defaults.reps)}" required></label><label>Rest<input class="add-exercise-rest" type="text" value="${esc(defaults.rest)}" required></label><div class="workout-add-form-actions"><button type="button" onclick="toggleAddWorkoutExercise('${block}')">Cancel</button><button class="primary" type="submit">Add exercise</button></div></form></div></details>`;
  }).join('');
