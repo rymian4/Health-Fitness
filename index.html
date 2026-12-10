@@ -382,7 +382,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 .workout-timer-presets{margin-top:9px}
 .workout-timer-status{text-align:center;font-size:12px;color:var(--muted);margin:7px 0 0}
 
-/* Fitness Hub v2.2 — compact set logging dialog */
+/* Fitness Hub v2.3 — per-set planned targets and actuals */
 .performance-set-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .performance-set-list .set-check{flex-direction:column;min-height:44px;gap:3px;justify-content:center}
 .performance-set-list .set-label{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:750}
@@ -460,7 +460,7 @@ input[type=checkbox]{accent-color:var(--accent)}
   <p class="set-log-target" id="set-log-target"></p>
   <button type="button" id="set-log-previous" class="set-log-previous" onclick="copyPreviousSetValues()" hidden>Use previous set</button>
   <div class="set-log-fields">
-   <label for="set-log-weight">Weight (lb)<input id="set-log-weight" type="number" min="0" max="10000" step="any" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+   <label for="set-log-weight">Actual weight (lb)<input id="set-log-weight" type="number" min="0" max="10000" step="any" inputmode="decimal" autocomplete="off" placeholder="—"></label>
    <label for="set-log-reps">Actual reps<input id="set-log-reps" type="number" min="0" max="10000" step="1" inputmode="numeric" autocomplete="off" placeholder="—"></label>
   </div>
   
@@ -815,7 +815,7 @@ const manuallyExpandedExercises=new Set();
 function toggleIndividualExercise(id){editingExerciseId=editingExerciseId===id?null:id;renderWorkouts();}
 function toggleCompletedExercise(id){if(manuallyExpandedExercises.has(id))manuallyExpandedExercises.delete(id);else manuallyExpandedExercises.add(id);renderWorkouts();}
 function updateWorkoutTitle(value){getWorkoutLog().title=value;save();document.getElementById('workout-heading').textContent=value}
-function updateExercise(id,field,value){const log=getWorkoutLog(),ex=log.exercises.find(x=>x.id===id);if(!ex)return;ex[field]=field==='sets'?Math.max(1,Math.min(20,Number(value)||1)):field==='superset'?String(value).trim().slice(0,40):value;save();renderWorkouts()}
+function updateExercise(id,field,value){const log=getWorkoutLog(),ex=log.exercises.find(x=>x.id===id);if(!ex)return;ex[field]=field==='sets'?Math.max(1,Math.min(20,Number(value)||1)):field==='superset'?String(value).trim().slice(0,40):value;if(field==='sets'&&Array.isArray(ex.setTargets)){ex.setTargets=Array.from({length:ex.sets},(_,i)=>ex.setTargets[i]??null)}save();renderWorkouts()}
 // Optional explicit grouping, plus backward-compatible ChatGPT exercise-name grouping.
 // Examples: 'Superset A1 — Curl', 'Superset A2 — Pressdown', or superset:'A'.
 function workoutSupersetLabel(ex){
@@ -978,11 +978,34 @@ function duplicateWorkout(){const day=document.getElementById('workout-day').val
 function downloadWorkoutTemplate(){const sample={date:workoutDate,title:'Upper body strength',exercises:[{block:'Cardio',name:'Bike warm-up',sets:1,reps:'5 min',rest:'—'},{block:'Lift',name:'Incline dumbbell press',sets:3,reps:'8–10',rest:'90 sec'},{block:'Lift',name:'Superset A1 — Dumbbell curl',sets:2,reps:'10–12',rest:'Move to A2'},{block:'Lift',name:'Superset A2 — Dumbbell hammer curl',sets:2,reps:'10–12',rest:'60 sec after round'},{block:'Core',name:'Bicycle crunches',sets:2,reps:'20',rest:'45 sec'}]};download('fitness-hub-workout-example.json',JSON.stringify(sample,null,2))}
 function togglePasteWorkout(force){const panel=document.getElementById('workout-paste-panel');const show=typeof force==='boolean'?force:panel.classList.contains('hidden');panel.classList.toggle('hidden',!show);if(show)document.getElementById('workout-paste-text').focus()}
 function parseWorkoutText(text){let clean=text.trim();const fence=clean.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);if(fence)clean=fence[1];return JSON.parse(clean)}
+// Optional setTargets: one entry per set, separate from actual performance.
+function normalizeSetTargets(value,sets){
+ if(value===undefined||value===null)return undefined;
+ if(!Array.isArray(value)||value.length!==sets)throw Error('setTargets must contain exactly one entry per prescribed set');
+ return value.map((target,i)=>{
+  if(target===null)return null;
+  if(!target||typeof target!=='object'||Array.isArray(target))throw Error('Invalid target for set '+(i+1));
+  const weight=target.weightLb,rawReps=target.reps;
+  if(weight!==undefined&&weight!==null&&(typeof weight!=='number'||!Number.isFinite(weight)||weight<0||weight>10000))throw Error('Invalid suggested weight for set '+(i+1));
+  if(rawReps!==undefined&&rawReps!==null&&!(typeof rawReps==='number'&&Number.isInteger(rawReps)&&rawReps>=1&&rawReps<=10000)&&!(typeof rawReps==='string'&&rawReps.trim().length>0&&rawReps.trim().length<=40))throw Error('Invalid suggested reps for set '+(i+1));
+  const reps=rawReps==null?null:typeof rawReps==='string'?rawReps.trim():rawReps;
+  return {weightLb:weight??null,reps};
+ });
+}
+function getSetTarget(ex,index){return Array.isArray(ex.setTargets)?ex.setTargets[index]||null:null}
+function setTargetLabel(ex,index){
+ const target=getSetTarget(ex,index);if(!target)return '';
+ const weight=target.weightLb,reps=target.reps;
+ const parts=[];
+ if(typeof weight==='number'&&Number.isFinite(weight))parts.push(weight+' lb');
+ if(reps!==null&&reps!==undefined&&reps!=='')parts.push(String(reps)+(typeof reps==='number'?' reps':''));
+ return parts.join(' × ');
+}
 function applyImportedWorkout(data){
  if(!data||typeof data!=='object'||!Array.isArray(data.exercises)||!data.exercises.length||data.exercises.length>40)throw Error('Expected a JSON object with an exercises array (1–40 items)');
  if(data.date&&!/^\d{4}-\d{2}-\d{2}$/.test(data.date))throw Error('Date must be YYYY-MM-DD');
  const allowed=['Cardio','Mobility','Lift','Core','Recovery'];
- const exercises=data.exercises.map((e,i)=>{if(!e||typeof e.name!=='string'||!e.name.trim()||e.name.length>120)throw Error('Invalid exercise name at '+(i+1));const sets=Number(e.sets);if(!Number.isInteger(sets)||sets<1||sets>20)throw Error('Sets must be 1–20 for '+e.name);return {id:crypto.randomUUID(),name:e.name.trim(),sets,reps:String(e.reps??'').slice(0,80),rest:String(e.rest??'').slice(0,80),block:allowed.includes(e.block)?e.block:'Lift',superset:typeof e.superset==='string'?e.superset.trim().slice(0,40):''}});
+ const exercises=data.exercises.map((e,i)=>{if(!e||typeof e.name!=='string'||!e.name.trim()||e.name.length>120)throw Error('Invalid exercise name at '+(i+1));const sets=Number(e.sets);if(!Number.isInteger(sets)||sets<1||sets>20)throw Error('Sets must be 1–20 for '+e.name);const setTargets=normalizeSetTargets(e.setTargets,sets);return {id:crypto.randomUUID(),name:e.name.trim(),sets,reps:String(e.reps??'').slice(0,80),rest:String(e.rest??'').slice(0,80),block:allowed.includes(e.block)?e.block:'Lift',superset:typeof e.superset==='string'?e.superset.trim().slice(0,40):'',...(setTargets?{setTargets}:{})}});
  const date=data.date||workoutDate;
  if(!confirm('Import "'+String(data.title||'Workout').slice(0,80)+'" for '+date+'? This replaces that date’s plan and logged sets.'))return false;
  workoutDate=date;ensureWorkoutState();delete state.workoutRemovedDates[date];const log=getWorkoutLog();log.title=String(data.title||'Custom workout').slice(0,120);log.exercises=exercises;log.sets={};log.notes=String(data.notes||'').slice(0,2000);delete log.status;delete log.finishedAt;save();editingWorkout=false;addingExerciseIn=null;showTab('workouts');renderWorkouts();renderWorkoutHistory();return true;
@@ -1005,7 +1028,8 @@ function renderPerformanceSet(log,ex,i){
  const data=log.sets?.[ex.id]?.[i]||{},done=!!data.done;
  const id=esc(ex.id),name=esc(ex.name);
  const actual=[hasPerformanceValue(data.weight)?data.weight+' lb':'',hasPerformanceValue(data.actualReps)?data.actualReps+' reps':''].filter(Boolean).join(' × ');
- return `<button type="button" class="set-check ${done?'completed':''}" data-set-exercise="${id}" data-set-index="${i}" aria-pressed="${done}" aria-label="${done?'Edit':'Log and complete'} ${name}, set ${i+1}" onclick="openSetLog(this.dataset.setExercise,Number(this.dataset.setIndex))"><span class="set-label">Set ${i+1} <span class="set-status" aria-hidden="true">${done?'✓':'○'}</span></span>${actual?`<span class="set-result">${esc(actual)}</span>`:''}</button>`;
+ const planned=setTargetLabel(ex,i);const display=done?actual:planned;
+ return `<button type="button" class="set-check ${done?'completed':''}" data-set-exercise="${id}" data-set-index="${i}" aria-pressed="${done}" aria-label="${done?'Edit':'Log and complete'} ${name}, set ${i+1}" onclick="openSetLog(this.dataset.setExercise,Number(this.dataset.setIndex))"><span class="set-label">Set ${i+1} <span class="set-status" aria-hidden="true">${done?'✓':'○'}</span></span>${display?`<span class="set-result">${esc(display)}</span>`:''}</button>`;
 }
 function closeSetLog(){
  const dialog=document.getElementById('set-log-dialog');
@@ -1029,7 +1053,12 @@ function openSetLog(id,index){
  const data=log.sets?.[id]?.[index]||{},previous=index>0?log.sets?.[id]?.[index-1]:null;
  document.getElementById('set-log-kicker').textContent='Set '+(index+1)+' of '+ex.sets+(data.done?' · Completed':'');
  document.getElementById('set-log-title').textContent=ex.name;
- document.getElementById('set-log-target').textContent='Target: '+ex.reps+(ex.rest&&ex.rest!=='—'?' · Rest: '+ex.rest:'');
+ const target=getSetTarget(ex,index),planned=setTargetLabel(ex,index);
+ const targetReps=target?.reps??ex.reps;
+ const targetWeight=typeof target?.weightLb==='number'?target.weightLb+' lb × ':'';
+ document.getElementById('set-log-target').textContent='Target: '+targetWeight+targetReps+(typeof targetReps==='number'?' reps':'')+(ex.rest&&ex.rest!=='—'?' · Rest: '+ex.rest:'');
+ document.getElementById('set-log-weight').placeholder=typeof target?.weightLb==='number'?String(target.weightLb):'—';
+ document.getElementById('set-log-reps').placeholder=target?.reps!=null?String(target.reps):'—';
  document.getElementById('set-log-weight').value=hasPerformanceValue(data.weight)?data.weight:'';
  document.getElementById('set-log-reps').value=hasPerformanceValue(data.actualReps)?data.actualReps:'';
  document.getElementById('set-log-save').textContent=data.done?'Save changes':'Save & complete';
@@ -1154,8 +1183,9 @@ function copyWorkoutSummary(){
   lines.push(`${WORKOUT_SECTION_LABELS[workoutSection(ex)]||workoutSection(ex)}: ${ex.name} — ${completed}/${ex.sets} sets completed (target ${ex.reps}, rest ${ex.rest})`);
   for(let i=0;i<ex.sets;i++){
    const item=log.sets[ex.id]?.[i]||{};
-   if(item.done||item.weight!==undefined||item.actualReps!==undefined){
-    lines.push(`  Set ${i+1}: ${item.weight!==undefined?item.weight+' lb':'weight not logged'} × ${item.actualReps!==undefined?item.actualReps+' reps':'reps not logged'}${item.done?' ✓':' (not checked)'}`);
+   const target=setTargetLabel(ex,i);
+   if(target||item.done||item.weight!==undefined||item.actualReps!==undefined){
+    lines.push(`  Set ${i+1}: ${target?'Target '+target+' | Actual ':''}${item.weight!==undefined?item.weight+' lb':'weight not logged'} × ${item.actualReps!==undefined?item.actualReps+' reps':'reps not logged'}${item.done?' ✓':' (not checked)'}`);
    }
   }
  }
