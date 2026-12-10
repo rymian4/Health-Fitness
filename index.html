@@ -454,7 +454,12 @@ input[type=checkbox]{accent-color:var(--accent)}
 #workouts .header-actions .manage-toggle{font-size:12px;min-height:40px;padding:5px 9px;background:transparent}
 #workouts .header-actions .manage-toggle[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-text)}
 #workouts .manage-toggle[hidden]{display:none!important}
-#workouts:not(.manage-workout) .exercise-handle,#workouts:not(.manage-workout) .exercise-edit-button,#workouts:not(.manage-workout) .exercise-remove,#workouts:not(.manage-workout) .section-add-icon{display:none!important}
+/* Exercise-level controls are always accessible; management mode is optional. */
+#workouts .exercise-handle{min-width:27px;width:27px;height:32px;padding:0 4px;margin-left:-3px}
+#workouts .exercise-edit-button{min-height:30px;padding:4px 7px;font-size:11px;background:transparent}
+#workouts .exercise-remove{min-width:29px;width:29px;height:32px;padding:0;margin-right:-2px}
+#workouts .exercise-heading{gap:4px}
+@media print{#workouts .exercise-handle,#workouts .exercise-edit-button,#workouts .exercise-remove,#workouts .section-add-icon{display:none!important}}
 #workouts .exercise-heading{margin:0 0 4px;align-items:center}
 #workouts .exercise-title-wrap .exercise-name{font-size:15px;line-height:1.25;margin:0}
 #workouts .exercise-meta{gap:4px 7px;flex-wrap:wrap}
@@ -514,7 +519,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 </div>
 <div class="workout-session-head">
   <div><h2 id="workout-heading">Today's workout</h2><span id="workout-count" class="workout-summary-count" aria-live="polite"></span><div id="workout-status" class="workout-status" role="status" aria-live="polite"></div></div>
-  <div class="header-actions no-print"><button class="manage-toggle" type="button" id="manage-workout-toggle" aria-pressed="false" onclick="toggleManageWorkout()" aria-label="Edit workout exercises">Edit</button></div>
+  <div class="header-actions no-print"><button class="manage-toggle" type="button" id="manage-workout-toggle" aria-pressed="false" onclick="toggleManageWorkout()" aria-label="Show all workout sections and expand exercises">Manage</button></div>
 </div>
 <div id="workout-paste-panel" class="meal hidden"><label for="workout-paste-text">Paste the workout JSON from ChatGPT</label><textarea id="workout-paste-text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"date":"2026-11-16","title":"Upper body","exercises":[...]}'></textarea><div class="row"><button class="primary" type="button" onclick="importPastedWorkout()">Import pasted workout</button><button type="button" onclick="togglePasteWorkout(false)">Cancel</button></div><small>Importing replaces the selected date's workout and completed sets after you confirm.</small></div>
 <div class="workout-progress-track" role="progressbar" aria-label="Workout set completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="workout-progress-fill"></div></div>
@@ -1258,7 +1263,7 @@ function renderWorkouts(){
  document.getElementById('workout-date').value=workoutDate;
  document.getElementById('workout-date-display').textContent=formatWorkoutDate(workoutDate);document.getElementById('workout-today').hidden=workoutDate===localDate();
  const log=getWorkoutLog(),template=log;
- const section=document.getElementById('workouts');section.classList.toggle('workout-removed',!log);section.classList.toggle('manage-workout',!!log&&managingWorkout);const manageBtn=document.getElementById('manage-workout-toggle');manageBtn.hidden=!log;manageBtn.textContent=managingWorkout?'Done':'Edit';manageBtn.setAttribute('aria-pressed',String(managingWorkout));
+ const section=document.getElementById('workouts');section.classList.toggle('workout-removed',!log);section.classList.toggle('manage-workout',!!log&&managingWorkout);const manageBtn=document.getElementById('manage-workout-toggle');manageBtn.hidden=!log;manageBtn.textContent=managingWorkout?'Done':'Manage';manageBtn.setAttribute('aria-pressed',String(managingWorkout));
  if(!log){
   editingWorkout=false;editingExerciseId=null;
   document.getElementById('workout-heading').textContent='No workout yet';
