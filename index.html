@@ -384,7 +384,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 
 /* Fitness Hub v2.2 — compact set logging dialog */
 .performance-set-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.performance-set-list .set-check{flex-direction:column;min-height:56px;gap:3px;justify-content:center}
+.performance-set-list .set-check{flex-direction:column;min-height:44px;gap:3px;justify-content:center}
 .performance-set-list .set-label{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:750}
 .performance-set-list .set-result{font-size:11px;line-height:1.3;font-weight:500;overflow-wrap:anywhere;max-width:100%;color:inherit}
 .performance-set-list .set-status{display:inline!important;font-size:13px;color:inherit}
@@ -463,7 +463,7 @@ input[type=checkbox]{accent-color:var(--accent)}
    <label for="set-log-weight">Weight (lb)<input id="set-log-weight" type="number" min="0" max="10000" step="any" inputmode="decimal" autocomplete="off" placeholder="—"></label>
    <label for="set-log-reps">Actual reps<input id="set-log-reps" type="number" min="0" max="10000" step="1" inputmode="numeric" autocomplete="off" placeholder="—"></label>
   </div>
-  <p class="set-log-note">Leave weight blank for bodyweight or reps blank for timed sets.</p>
+  
   <p id="set-log-error" class="set-log-error" role="alert" hidden></p>
   <div class="set-log-actions"><button type="submit" id="set-log-save" class="primary">Save &amp; complete</button><button type="button" id="set-log-uncheck" onclick="uncheckSetLog()" hidden>Uncheck set</button><button type="button" onclick="closeSetLog()">Cancel</button></div>
  </form>
@@ -1005,7 +1005,7 @@ function renderPerformanceSet(log,ex,i){
  const data=log.sets?.[ex.id]?.[i]||{},done=!!data.done;
  const id=esc(ex.id),name=esc(ex.name);
  const actual=[hasPerformanceValue(data.weight)?data.weight+' lb':'',hasPerformanceValue(data.actualReps)?data.actualReps+' reps':''].filter(Boolean).join(' × ');
- return `<button type="button" class="set-check ${done?'completed':''}" data-set-exercise="${id}" data-set-index="${i}" aria-pressed="${done}" aria-label="${done?'Edit':'Log and complete'} ${name}, set ${i+1}" onclick="openSetLog(this.dataset.setExercise,Number(this.dataset.setIndex))"><span class="set-label">Set ${i+1} <span class="set-status" aria-hidden="true">${done?'✓':'○'}</span></span><span class="set-result">${actual?esc(actual):done?'Not logged':'Log set'}</span></button>`;
+ return `<button type="button" class="set-check ${done?'completed':''}" data-set-exercise="${id}" data-set-index="${i}" aria-pressed="${done}" aria-label="${done?'Edit':'Log and complete'} ${name}, set ${i+1}" onclick="openSetLog(this.dataset.setExercise,Number(this.dataset.setIndex))"><span class="set-label">Set ${i+1} <span class="set-status" aria-hidden="true">${done?'✓':'○'}</span></span>${actual?`<span class="set-result">${esc(actual)}</span>`:''}</button>`;
 }
 function closeSetLog(){
  const dialog=document.getElementById('set-log-dialog');
