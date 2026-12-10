@@ -956,6 +956,7 @@ function updateExercise(id,field,value){const log=getWorkoutLog(),ex=log.exercis
 // Shorten the display name only; preserve stored names and grouping for history.
 function workoutExerciseDisplayName(ex){
  const name=String(ex.name||'');
+ if(ex.block==='Cardio'&&workoutSection(ex)==='Warmup')return name.replace(/\s*[—–:-]\s*(?:easy\s+)?warm[ -]?up\s*$/i,'').trim()||name;
  if(!workoutSupersetLabel(ex))return name;
  return name.replace(/^\s*Superset\s+([A-Za-z]+[1-9]\d*)\s*[—–:-]\s*/i,'$1 — ');
 }
