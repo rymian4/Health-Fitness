@@ -500,14 +500,14 @@ input[type=checkbox]{accent-color:var(--accent)}
  #workouts .workout-group{margin:6px 0}
  #workouts .workout-date-picker{font-size:12px}
 }
-</style></head><body><header><div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b3dbc3">TRAINING & NUTRITION</div><h1>Health & Fitness Hub</h1><p>Plan meals, track workouts, and stay consistent.</p></header><main class="wrap"><section class="panel" id="cloud-panel"><div class="sync-bar"><div class="sync-heading"><span class="sync-dot" aria-hidden="true"></span><div><strong>Cloud sync</strong><p class="muted" id="sync-status">Sign in to link your planner to Firebase.</p></div></div><div class="sync-actions"><button class="primary" id="sign-in">Sign in with Google</button><details id="theme-picker" class="theme-picker"><summary aria-label="Choose color theme">◐ Theme</summary><div class="theme-menu"><h3>Appearance</h3><p>Choose your Health & Fitness Hub color theme.</p><div class="theme-grid">
+</style></head><body><header><div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b3dbc3">TRAINING & NUTRITION</div><h1>Health & Fitness Hub</h1><p>Plan meals, track workouts, and stay consistent.</p></header><main class="wrap"><section class="panel" id="cloud-panel"><div class="sync-bar"><div class="sync-heading"><span class="sync-dot" aria-hidden="true"></span><div><strong>Cloud sync</strong><p class="muted" id="sync-status">Sign in to link your planner to Firebase.</p><button type="button" id="sync-retry" hidden>Retry sync</button></div></div><div class="sync-actions"><button class="primary" id="sign-in">Sign in with Google</button><details id="theme-picker" class="theme-picker"><summary aria-label="Choose color theme">◐ Theme</summary><div class="theme-menu"><h3>Appearance</h3><p>Choose your Health & Fitness Hub color theme.</p><div class="theme-grid">
 <button type="button" class="theme-option" data-theme-choice="slate" onclick="chooseFitnessTheme('slate')"><span class="theme-swatch" style="--swatch:#435469"></span>Slate</button>
 <button type="button" class="theme-option" data-theme-choice="ocean" onclick="chooseFitnessTheme('ocean')"><span class="theme-swatch" style="--swatch:#245c9c"></span>Ocean</button>
 <button type="button" class="theme-option" data-theme-choice="indigo" onclick="chooseFitnessTheme('indigo')"><span class="theme-swatch" style="--swatch:#6251a2"></span>Indigo</button>
 <button type="button" class="theme-option" data-theme-choice="clay" onclick="chooseFitnessTheme('clay')"><span class="theme-swatch" style="--swatch:#a14b38"></span>Clay</button>
 <button type="button" class="theme-option" data-theme-choice="forest" onclick="chooseFitnessTheme('forest')"><span class="theme-swatch" style="--swatch:#23664d"></span>Forest</button>
 <button type="button" class="theme-option" data-theme-choice="midnight" onclick="chooseFitnessTheme('midnight')"><span class="theme-swatch" style="--swatch:#172438"></span>Midnight</button>
-</div></div></details><details id="account-details" class="hidden"><summary>Account</summary><div class="sync-details"><div id="uid-panel" class="hidden"><div class="sync-uid"><span>Firebase UID</span><code id="uid-value"></code><button id="copy-uid">Copy</button></div></div><p class="muted">Your planner is private to your Google account.</p><button type="button" class="account-backup" onclick="exportFitnessBackup()">Download data backup (.json)</button><p class="account-backup-note">Includes workouts, notes, meals and groceries. Keep the file private.</p><button type="button" id="sign-out" class="hidden">Sign out</button></div></details></div></div><div id="import-panel" class="hidden"><p class="muted">Upload this browser's meal plan to initialize or repair cloud data. This replaces the cloud copy.</p><button id="import-local">Upload / repair cloud planner</button></div><p class="muted" id="sync-warning">Sync is not active yet. Your changes will not appear on other devices until connected.</p></section><div id="planner-content" class="locked"><nav class="tabs main-tabs" role="tablist" aria-label="Health & Fitness Hub sections"><button type="button" class="active" data-main="workouts" onclick="showMain('workouts')">Workouts</button><button type="button" data-main="meals" onclick="showMain('meals')">Meals</button><button type="button" data-main="routine" onclick="showMain('routine')">Daily routine</button></nav><nav class="tabs sub-tabs" id="workout-subtabs" aria-label="Workout views"><button data-tab="workouts" onclick="showTab('workouts')">Today's workout</button><button data-tab="history" onclick="showTab('history')">History</button></nav><nav class="tabs sub-tabs" id="meal-subtabs" hidden aria-label="Meal views"><button data-tab="menu" onclick="showTab('menu')">Weekly menu</button><button data-tab="groceries" onclick="showTab('groceries')">Groceries</button><button data-tab="prep" onclick="showTab('prep')">Meal prep</button></nav><section id="workouts" class="panel tab-panel" hidden>
+</div></div></details><details id="account-details" class="hidden"><summary>Account</summary><div class="sync-details"><div id="uid-panel" class="hidden"><div class="sync-uid"><span>Firebase UID</span><code id="uid-value"></code><button id="copy-uid">Copy</button></div></div><p class="muted">Your planner is private to your Google account.</p><button type="button" class="account-backup" onclick="exportFitnessBackup()">Download data backup (.json)</button><button type="button" class="account-backup" onclick="downloadPreSyncBackup()">Download pre-update local backup</button><p class="account-backup-note">Includes workouts, notes, meals and groceries. Keep the file private.</p><button type="button" id="sign-out" class="hidden">Sign out</button></div></details></div></div><div id="import-panel" class="hidden"><p class="muted">Upload this browser's meal plan to initialize or repair cloud data. This replaces the cloud copy.</p><button id="import-local">Upload / repair cloud planner</button></div><p class="muted" id="sync-warning">Sync is not active yet. Your changes will not appear on other devices until connected.</p></section><div id="planner-content" class="locked"><nav class="tabs main-tabs" role="tablist" aria-label="Health & Fitness Hub sections"><button type="button" class="active" data-main="workouts" onclick="showMain('workouts')">Workouts</button><button type="button" data-main="meals" onclick="showMain('meals')">Meals</button><button type="button" data-main="routine" onclick="showMain('routine')">Daily routine</button></nav><nav class="tabs sub-tabs" id="workout-subtabs" aria-label="Workout views"><button data-tab="workouts" onclick="showTab('workouts')">Today's workout</button><button data-tab="history" onclick="showTab('history')">History</button></nav><nav class="tabs sub-tabs" id="meal-subtabs" hidden aria-label="Meal views"><button data-tab="menu" onclick="showTab('menu')">Weekly menu</button><button data-tab="groceries" onclick="showTab('groceries')">Groceries</button><button data-tab="prep" onclick="showTab('prep')">Meal prep</button></nav><section id="workouts" class="panel tab-panel" hidden>
 <div class="workout-date-row">
   <button type="button" class="date-step" onclick="shiftWorkoutDate(-1)" aria-label="Previous day">&#8249;</button>
   <label class="workout-date-picker" for="workout-date"><span id="workout-date-display">Select date</span><input id="workout-date" type="date" aria-label="Choose workout date" onchange="selectWorkoutDate(this.value)"></label>
@@ -546,7 +546,7 @@ input[type=checkbox]{accent-color:var(--accent)}
   </div>
 </details></div>
 <dialog id="set-log-dialog" aria-labelledby="set-log-title" onclose="if(!this.open)setLogContext=null">
- <form id="set-log-form" onsubmit="event.preventDefault();saveSetLog()">
+ <form id="set-log-form" novalidate onsubmit="event.preventDefault();saveSetLog()">
   <div class="set-log-head"><div><p id="set-log-kicker" class="set-log-kicker">Set</p><h3 id="set-log-title">Log set</h3></div><button type="button" class="set-log-close" aria-label="Cancel set logging" onclick="closeSetLog()">×</button></div>
   <p class="set-log-target" id="set-log-target"></p>
   <button type="button" id="set-log-previous" class="set-log-previous" onclick="copyPreviousSetValues()" hidden>Use previous set</button>
@@ -1236,7 +1236,7 @@ function copyPreviousSetValues(){
  document.getElementById('set-log-reps').value=hasPerformanceValue(previous.actualReps)?previous.actualReps:'';
 }
 function saveSetLog(){
- const entry=getSetLogEntry();if(!entry){closeSetLog();return;}
+ const entry=getSetLogEntry();if(!entry){setLogError('This exercise changed while you were logging. Your entries are still here; review the workout before closing this form.');return;}
  const w=document.getElementById('set-log-weight'),r=document.getElementById('set-log-reps');
  const weight=String(w.value).trim()===''?null:Number(w.value),reps=String(r.value).trim()===''?null:Number(r.value);
  if(!w.checkValidity()||!r.checkValidity()||(weight!==null&&(!Number.isFinite(weight)||weight<0||weight>10000))||(reps!==null&&(!Number.isInteger(reps)||reps<0||reps>10000))){setLogError('Enter a valid weight and a whole number of reps.');return;}
@@ -1368,6 +1368,8 @@ function copyWorkoutSummary(){
  lines.push('Notes: '+(log.notes||'None'));copy(lines.join('\n'));
 }
 ensureWorkoutState();
+try{if(!localStorage.getItem('fitness-hub-pre-sync-fix-backup')){const previous=localStorage.getItem(KEY);if(previous)localStorage.setItem('fitness-hub-pre-sync-fix-backup',previous)}}catch(e){}
+window.downloadPreSyncBackup=()=>{const raw=localStorage.getItem('fitness-hub-pre-sync-fix-backup');if(!raw){alert('No pre-update local backup is available.');return}const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='fitness-hub-pre-sync-fix-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 window.getLocalPlanner=()=>clone(state);window.applyCloudPlanner=remote=>{state=clone(remote);ensureWorkoutState();if(FITNESS_THEMES.includes(state.preferences?.theme))applyFitnessTheme(state.preferences.theme);localStorage.setItem(KEY,JSON.stringify(state));window.renderPlanner()};window.renderPlanner=()=>{renderMenu();renderGroceries();renderPrep();renderWorkouts();renderWorkoutHistory()};renderPlanner();let initialHubTab='workouts';try{initialHubTab=sessionStorage.getItem('meal-planner-tab')||'workouts'}catch(e){}showTab(initialHubTab);
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
@@ -1376,11 +1378,33 @@ import {getFirestore,doc,onSnapshot,setDoc,serverTimestamp,runTransaction,getDoc
 const config={apiKey:"AIzaSyBpQ4-oBJxy9sZKvWzDkkIHVhwD_Fv-9tk",authDomain:"meal-planner-e6f56.firebaseapp.com",projectId:"meal-planner-e6f56",storageBucket:"meal-planner-e6f56.firebasestorage.app",messagingSenderId:"352648482315",appId:"1:352648482315:web:3e0bbf95531543b82a410e"};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
 const status=document.getElementById("sync-status"),content=document.getElementById("planner-content");
-let unsubscribe=null,cloudRef=null,connected=false,uploadTimer=null,pending=null,applying=false,saving=false,baseline=null,saveBlocked=false;
+let unsubscribe=null,cloudRef=null,connected=false,uploadTimer=null,pending=null,applying=false,saving=false,baseline=null,saveBlocked=false,journalKey=null,inFlight=null,deferredRemote=false;
 const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
 const same=(a,b)=>JSON.stringify(stable(a))===JSON.stringify(stable(b));
 const copyPlanner=v=>JSON.parse(JSON.stringify(v));
-// Merge independent changes; reject conflicting edits to the same workout date.
+// Merge three versions without overwriting independent changes.
+const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const cloneValue=v=>v===undefined?undefined:copyPlanner(v);
+function mergeValue(remote,base,desired,path,mode='atomic'){
+ if(same(base,desired))return cloneValue(remote);
+ if(same(remote,base)||same(remote,desired))return cloneValue(desired);
+ if(mode==='set-array'&&Array.isArray(remote)&&Array.isArray(desired)&&(Array.isArray(base)||base===undefined)){
+  const original=base||[],len=Math.max(remote.length,desired.length,original.length);
+  const out=Array.from({length:len},(_,i)=>mergeValue(remote[i]??undefined,original[i]??undefined,desired[i]??undefined,path+' set '+(i+1),'set-record')??null);
+  while(out.length&&out[out.length-1]===null)out.pop();
+  return out;
+ }
+ if(['log','set-map','set-record'].includes(mode)&&plain(remote)&&plain(desired)&&(plain(base)||base===undefined&&mode!=='log')){
+  const original=base||{},out={};
+  for(const key of new Set([...Object.keys(original),...Object.keys(remote),...Object.keys(desired)])){
+   const childMode=mode==='log'&&key==='sets'?'set-map':mode==='set-map'?'set-array':'atomic';
+   const value=mergeValue(remote[key],original[key],desired[key],path+' / '+key,childMode);
+   if(value!==undefined)out[key]=value;
+  }
+  return out;
+ }
+ throw Error('Conflicting changes: '+path+'; local edits retained');
+}
 function mergePlanner(remote,base,desired){
  if(!remote||!base||!desired)throw Error('Planner sync baseline unavailable');
  const out=copyPlanner(remote);
@@ -1388,21 +1412,43 @@ function mergePlanner(remote,base,desired){
  const keys=new Set([...Object.keys(base),...Object.keys(desired)]);
  for(const key of keys){
   if(special.has(key)||same(base[key],desired[key]))continue;
-  if(!same(remote[key],base[key])&&!same(remote[key],desired[key]))throw Error('Another device changed '+key+'; local edits retained');
-  if(desired[key]===undefined)delete out[key];else out[key]=copyPlanner(desired[key]);
+  const value=mergeValue(remote[key],base[key],desired[key],key);
+  if(value===undefined)delete out[key];else out[key]=value;
  }
  const dates=new Set([...Object.keys(base.workoutLogs||{}),...Object.keys(desired.workoutLogs||{}),...Object.keys(base.workoutRemovedDates||{}),...Object.keys(desired.workoutRemovedDates||{})]);
  const pair=(p,d)=>[p.workoutLogs?.[d],p.workoutRemovedDates?.[d]];
  for(const date of dates){
-  if(same(pair(base,date),pair(desired,date)))continue;
-  if(!same(pair(remote,date),pair(base,date))&&!same(pair(remote,date),pair(desired,date)))throw Error('Another device changed workout '+date+'; local edits retained');
-  for(const key of special){
-   const value=desired[key]?.[date];
+  const b=pair(base,date),r=pair(remote,date),d=pair(desired,date);
+  if(same(b,d))continue;
+  let result;
+  if(same(r,b)||same(r,d))result=d;
+  else{
+   // A removal, replacement, or changed exercise plan must never silently merge with set logging.
+   if(!b[0]||!r[0]||!d[0]||!same(b[1],r[1])||!same(b[1],d[1]))throw Error('Conflicting workout replacement or removal on '+date+'; local edits retained');
+   if((!same(b[0].exercises,r[0].exercises)&&!same(b[0].sets,d[0].sets))||(!same(b[0].exercises,d[0].exercises)&&!same(b[0].sets,r[0].sets)))throw Error('Conflicting exercise plan and set edits on '+date+'; local edits retained');
+   result=[mergeValue(r[0],b[0],d[0],'workout '+date,'log'),d[1]];
+  }
+  [...special].forEach((key,i)=>{
+   const value=result[i];
    if(value===undefined){if(out[key])delete out[key][date]}
    else{out[key]=out[key]||{};out[key][date]=copyPlanner(value)}
-  }
+  });
  }
  return out;
+}
+// Journal only unsynced edits, scoped to the signed-in account. A reload cannot silently discard them.
+function storeJournal(){
+ if(!journalKey)return;
+ const desired=pending||inFlight;
+ try{if(desired&&baseline)localStorage.setItem(journalKey,JSON.stringify({base:baseline,desired}));else localStorage.removeItem(journalKey)}
+ catch(e){console.warn('Unable to persist sync recovery journal',e)}
+}
+function readJournal(){
+ try{const j=JSON.parse(localStorage.getItem(journalKey)||'null');return j?.base&&j?.desired?j:null}catch{return null}
+}
+function editingInProgress(){
+ const active=document.activeElement;
+ return document.getElementById('set-log-dialog').open||!!(active&&content.contains(active)&&active.matches('input,textarea,select,[contenteditable="true"]'));
 }
 function applyRemotePlanner(remote){
  baseline=copyPlanner(remote);
@@ -1411,7 +1457,7 @@ function applyRemotePlanner(remote){
 }
 async function flushCloudSave(){
  if(saving||!pending||!connected||!cloudRef)return;
- const ref=cloudRef,base=baseline,desired=pending;pending=null;saving=true;
+ const ref=cloudRef,base=baseline,desired=pending;pending=null;inFlight=desired;saving=true;storeJournal();
  try{
   await runTransaction(db,async tx=>{
    const snapshot=await tx.get(ref);
@@ -1420,29 +1466,57 @@ async function flushCloudSave(){
    tx.update(ref,{data:merged,updatedAt:serverTimestamp()});
   });
   if(ref!==cloudRef)return;
-  baseline=desired;
+  baseline=desired;inFlight=null;storeJournal();
   if(!pending){
    const latest=await getDocFromServer(ref);
    if(ref!==cloudRef)return;
-   if(!pending){if(!latest.exists())throw Error('Cloud planner no longer exists');applyRemotePlanner(latest.data().data)}
+   if(!pending){
+    if(!latest.exists())throw Error('Cloud planner no longer exists');
+    const remote=latest.data().data;
+    if(editingInProgress()&&!same(remote,window.getLocalPlanner()))deferredRemote=true;
+    else{applyRemotePlanner(remote);deferredRemote=false}
+   }
   }
   setStatus(pending?"Saving changes...":"Connected · changes saved");
  }catch(e){
   if(ref!==cloudRef)return;
   // Preserve localStorage and the on-screen changes on a failure; do not overwrite them via a server echo.
-  pending=pending||desired;connected=false;saveBlocked=true;content.classList.add("locked");
-  setStatus("Cloud sync paused: "+e.message+". Local changes remain in this browser; resolve before refreshing.",true);
+  // If the transaction committed, a later read failure must not replay an already-saved edit.
+  if(inFlight)pending=pending||desired;
+  inFlight=null;storeJournal();saveBlocked=!!pending;
+  connected=true;content.classList.remove("locked");
+  setStatus("Cloud sync paused: "+e.message+". Your local edits are retained. Retry sync or download a backup before refreshing.",true);
+  document.getElementById('sync-retry').hidden=false;
  }finally{
-  if(ref===cloudRef){saving=false;if(pending&&connected){clearTimeout(uploadTimer);uploadTimer=setTimeout(flushCloudSave,650)}}
+  if(ref===cloudRef){saving=false;if(pending&&connected&&!saveBlocked){clearTimeout(uploadTimer);uploadTimer=setTimeout(flushCloudSave,650)}}
  }
 }
-const setStatus=(message,error=false)=>{status.textContent=message;status.className=error?"muted sync-error":"muted sync-good"};
+const setStatus=(message,error=false)=>{status.textContent=message;status.className=error?"muted sync-error":"muted sync-good";if(!error)document.getElementById('sync-retry').hidden=true};
+async function refreshDeferred(){
+ if(!connected||!cloudRef||pending||saving||saveBlocked||editingInProgress()||!deferredRemote)return;
+ const ref=cloudRef;
+ try{
+  const snap=await getDocFromServer(ref);
+  if(ref===cloudRef&&snap.exists()&&!pending&&!saving&&!saveBlocked&&!editingInProgress()){
+   applyRemotePlanner(snap.data().data);deferredRemote=false;setStatus("Connected · syncing across devices");
+  }
+ }catch(e){console.warn('Deferred refresh unavailable',e)}
+}
+document.addEventListener('focusout',()=>setTimeout(refreshDeferred,100));
+document.getElementById('set-log-dialog').addEventListener('close',()=>setTimeout(refreshDeferred,100));
+document.getElementById('sync-retry').onclick=()=>{
+ if(!cloudRef||saving)return;
+ saveBlocked=false;connected=true;setStatus("Retrying sync...");
+ if(pending)flushCloudSave();else{deferredRemote=true;refreshDeferred()}
+};
 document.getElementById("sign-in").onclick=async()=>{try{await signInWithPopup(auth,provider)}catch(e){if(e.code==="auth/popup-blocked"){await signInWithRedirect(auth,provider)}else setStatus("Sign-in failed: "+e.message,true)}};
 document.getElementById("sign-out").onclick=()=>signOut(auth);
 document.getElementById("copy-uid").onclick=()=>navigator.clipboard.writeText(auth.currentUser?.uid||"");
 window.cloudSave=(value)=>{
  if(!connected||applying||!cloudRef)return;
- pending=value;setStatus("Saving changes...");
+ pending=value;storeJournal();
+ if(saveBlocked)return;
+ setStatus("Saving changes...");
  clearTimeout(uploadTimer);uploadTimer=setTimeout(flushCloudSave,650);
 };
 document.getElementById("import-local").onclick=async()=>{
@@ -1452,7 +1526,7 @@ document.getElementById("import-local").onclick=async()=>{
 };
 try{await getRedirectResult(auth)}catch(e){setStatus("Sign-in failed: "+e.message,true)}
 onAuthStateChanged(auth,user=>{
- clearTimeout(uploadTimer);pending=null;baseline=null;saving=false;saveBlocked=false;connected=false;cloudRef=null;if(unsubscribe){unsubscribe();unsubscribe=null}
+ clearTimeout(uploadTimer);pending=null;inFlight=null;baseline=null;journalKey=null;deferredRemote=false;saving=false;saveBlocked=false;connected=false;cloudRef=null;if(unsubscribe){unsubscribe();unsubscribe=null}
  document.getElementById("sign-in").classList.toggle("hidden",!!user);
  document.getElementById("sign-out").classList.toggle("hidden",!user);
  document.getElementById("uid-panel").classList.toggle("hidden",!user);document.getElementById("account-details").classList.toggle("hidden",!user);
@@ -1461,13 +1535,24 @@ onAuthStateChanged(auth,user=>{
  if(!user){setStatus("Sign in with Google to connect your planner.");return}
  document.getElementById("uid-value").textContent=user.uid;
  setStatus("Signed in as "+(user.email||"Google user")+". Checking Firestore access...");
+ journalKey="fitness-hub-pending-v1:"+user.uid;
  cloudRef=doc(db,"users",user.uid,"planner","main");
  unsubscribe=onSnapshot(cloudRef,snapshot=>{
   if(!snapshot.exists()){setStatus("Signed in · no cloud planner yet. Upload your local planner to start.");document.getElementById("import-panel").classList.remove("hidden");content.classList.add("locked");connected=false;return}
   if(pending||saving||saveBlocked||snapshot.metadata.hasPendingWrites)return; // preserve unsaved local edits and ignore local write echoes
   const remote=snapshot.data().data;
   if(!remote||typeof remote!=="object"||!Array.isArray(remote.groceries)||!remote.menu){connected=false;content.classList.add("locked");document.getElementById("import-panel").classList.remove("hidden");setStatus("The cloud planner contains incomplete data. You can replace it with this browser’s meal plan below.",true);return}
-  applyRemotePlanner(remote);
+  if(!connected){
+   const journal=readJournal();
+   if(journal){
+    baseline=journal.base;pending=journal.desired;
+    applying=true;try{window.applyCloudPlanner(pending)}finally{applying=false}
+    connected=true;content.classList.remove("locked");document.getElementById("import-panel").classList.add("hidden");
+    setStatus("Recovering unsynced edits...");flushCloudSave();return;
+   }
+  }
+  if(connected&&editingInProgress()&&!same(remote,window.getLocalPlanner())){deferredRemote=true;return}
+  applyRemotePlanner(remote);deferredRemote=false;
   setStatus("Connected · syncing across devices");
  },e=>{connected=false;content.classList.add("locked");document.getElementById("import-panel").classList.add("hidden");setStatus("Firestore access blocked. Publish your UID-based rules, then refresh. ("+e.code+")",true)});
 });
